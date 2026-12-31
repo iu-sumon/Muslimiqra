@@ -7,7 +7,7 @@ export type Language = 'bn' | 'en';
 export const THEME_MODES = ['system', 'light', 'dark', 'modernLight', 'modernDark', 'paper'] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
-export const HOME_SECTIONS = ['forbidden', 'shortcuts', 'amal', 'habits', 'continue', 'inspiration', 'consistency', 'recent', 'articles'] as const;
+export const HOME_SECTIONS = ['forbidden', 'shortcuts', 'amal', 'habits', 'continue', 'progress', 'inspiration', 'consistency', 'recent', 'articles'] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 
 export interface SettingsState {

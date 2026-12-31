@@ -10,6 +10,7 @@ import { MAX_WIDTH, PrimaryButton, TAB_BAR_SPACE } from '@/components/common';
 import { Sliders } from '@/components/common/icons';
 import { DailyAmal } from '@/features/amal/components/DailyAmal';
 import { TodayHabits } from '@/features/habits/components/TodayHabits';
+import { MyProgress } from '@/features/insights/components/MyProgress';
 import { MosqueScene } from '@/features/prayer/components/MosqueScene';
 import type { HomeSection } from '@/features/settings/slice';
 import { useForbiddenNow } from '@/features/special/useForbiddenNow';
@@ -29,6 +30,7 @@ const SECTIONS: Record<HomeSection, ComponentType> = {
   habits: TodayHabits,
   shortcuts: Shortcuts,
   continue: ContinueReading,
+  progress: MyProgress,
   inspiration: DailyInspiration,
   consistency: PrayerConsistency,
   recent: RecentlyViewed,

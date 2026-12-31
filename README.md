@@ -70,7 +70,7 @@ These are listed on the Discover tab. Each one has its own folder in `src/featur
 | --- | --- | --- |
 | Quran completion plan | `khatm` | Shares the pages left over the days left |
 | Memorisation practice | `hifz` | Covers words, then spaces reviews from 1 to 120 days apart |
-| My progress | `insights` | Streaks and a 12-week view of marked prayers. A day can be left out |
+| My progress | `insights` | Streaks and a 12-week view of marked prayers. A day can be left out. Its main figures are on Home too |
 | Special times | `special` | Last third of the night, Duha and the times when prayer is forbidden |
 | Zakat calculator | `zakat` | Nisab and 2.5%, from prices the user types in |
 | Search everything | `find` | Quran, duas, hadith and app pages together |

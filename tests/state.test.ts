@@ -87,8 +87,8 @@ describe('reducers', () => {
   it('gives a new home section its usual place in a saved order', () => {
     const order = (saved: unknown) => (parseSlice('settings', { homeOrder: saved }) as { homeOrder: string[] }).homeOrder;
     // Saved before the forbidden times were added, with the order changed by hand.
-    expect(order(['articles', 'shortcuts', 'amal', 'continue', 'inspiration', 'consistency', 'recent'])).toEqual(['forbidden', 'articles', 'shortcuts', 'amal', 'habits', 'continue', 'inspiration', 'consistency', 'recent']);
-    expect(order(['recent', 'shortcuts', 'nonsense', 'shortcuts'])).toEqual(['forbidden', 'recent', 'articles', 'shortcuts', 'amal', 'habits', 'continue', 'inspiration', 'consistency']);
+    expect(order(['articles', 'shortcuts', 'amal', 'continue', 'inspiration', 'consistency', 'recent'])).toEqual(['forbidden', 'articles', 'shortcuts', 'amal', 'habits', 'continue', 'progress', 'inspiration', 'consistency', 'recent']);
+    expect(order(['recent', 'shortcuts', 'nonsense', 'shortcuts'])).toEqual(['forbidden', 'recent', 'articles', 'shortcuts', 'amal', 'habits', 'continue', 'progress', 'inspiration', 'consistency']);
     expect(order(['amal', 'forbidden', 'shortcuts', 'continue', 'inspiration', 'consistency', 'recent', 'articles'])[0]).toBe('amal');
     expect(order(5)[0]).toBe('forbidden');
   });

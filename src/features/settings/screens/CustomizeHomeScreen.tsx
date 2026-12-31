@@ -14,6 +14,7 @@ const LABELS: Record<HomeSection, TranslationKey> = {
   habits: 'habits.home',
   shortcuts: 'home.shortcuts',
   continue: 'quran.continue',
+  progress: 'insights.title',
   inspiration: 'home.inspiration',
   consistency: 'home.consistency',
   recent: 'home.recent',

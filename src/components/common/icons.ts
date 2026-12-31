@@ -28,6 +28,7 @@ export { default as BookCheck } from 'lucide-react-native/icons/book-check';
 export { default as Brain } from 'lucide-react-native/icons/brain';
 export { default as Calculator } from 'lucide-react-native/icons/calculator';
 export { default as Calendar } from 'lucide-react-native/icons/calendar-days';
+export { default as Flame } from 'lucide-react-native/icons/flame';
 export { default as Chart } from 'lucide-react-native/icons/chart-column';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';
