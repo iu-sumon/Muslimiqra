@@ -6,7 +6,7 @@ import { spacing } from '@/theme';
 
 interface ProgressCardProps {
   title: string;
-  detail: string;
+  detail?: string;
   value: number;
   children?: ReactNode;
 }
@@ -18,9 +18,11 @@ export function ProgressCard({ title, detail, value, children }: ProgressCardPro
         <AppText variant="h2" accessibilityRole="header">
           {title}
         </AppText>
-        <AppText variant="caption" color="textSecondary">
-          {detail}
-        </AppText>
+        {detail ? (
+          <AppText variant="caption" color="textSecondary">
+            {detail}
+          </AppText>
+        ) : null}
       </View>
       <ProgressBar value={value} />
       {children}

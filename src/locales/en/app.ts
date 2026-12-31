@@ -76,6 +76,7 @@ export const discover = {
   title: 'Discover',
   worship: 'Worship',
   tools: 'Tools',
+  life: 'Learning and daily life',
   learn: 'Good to know',
   duaBody: 'From the Quran and Hisn al-Muslim',
   tasbihBody: 'Count your dhikr',
@@ -204,8 +205,7 @@ export const notify = {
   events: 'Islamic days',
   time: 'Time',
   windowNote: 'Alerts are scheduled several days ahead. Open the app at least once a week to keep them coming.',
-  prayerTitle: 'Time for {name}',
-  prayerBody: '{city}, {time}',
+  beforeBody: '{city}, {time}',
   beforeTitle: '{name} in {n} minutes',
   morningText: 'Time for the morning adhkar',
   eveningText: 'Time for the evening adhkar',
@@ -217,6 +217,24 @@ export const notify = {
   eventText: 'Check your local moon-sighting announcement',
   channelPrayer: 'Prayer times',
   channelReminder: 'Reminders',
+};
+
+export const alertTitles = {
+  fajr: 'Fajr time has begun',
+  dhuhr: 'Dhuhr time has begun',
+  jumuah: "Jumu'ah time has begun",
+  asr: 'Asr time has begun',
+  maghrib: 'Maghrib time has begun',
+  isha: 'Isha time has begun',
+};
+
+export const alertTexts = {
+  fajr: 'Use the miswak and make wudu. May praying Fajr start your day with the remembrance of Allah.',
+  dhuhr: 'Use the miswak and make wudu. Pause the rush of this world and stand for the Dhuhr prayer.',
+  jumuah: "Use the miswak and make wudu. Pause the rush of this world and join the Jumu'ah prayer.",
+  asr: "Use the miswak and make wudu. Answer Allah's call, even in the middle of a busy day.",
+  maghrib: 'Use the miswak and make wudu. The sun has set, so now pray Maghrib.',
+  isha: 'Use the miswak and make wudu. Complete your day with worship at night. Pray Isha.',
 };
 
 export const dates = {

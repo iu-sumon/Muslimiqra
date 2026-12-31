@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 
 import { AppText, Card, ListRow, Screen, SectionHeader } from '@/components/common';
-import { Calendar, Compass, Counter, Hands, Layers, Moon, Scroll, type LucideIcon } from '@/components/common/icons';
+import { Calendar, Compass, Counter, GraduationCap, Hands, Layers, Moon, Salad, Scroll, Sprout, type LucideIcon } from '@/components/common/icons';
 import { articles } from '@/content';
 import { LearnTiles } from '@/features/learn/components/LearnTiles';
 import { useI18n, type TranslationKey } from '@/i18n';
@@ -26,6 +26,12 @@ const WORSHIP: Item[] = [
 const TOOLS: Item[] = [
   { href: '/qibla', icon: Compass, title: 'qibla.title', body: 'discover.qiblaBody' },
   { href: '/calendar', icon: Calendar, title: 'calendar.title', body: 'discover.calendarBody' },
+];
+
+const LIFE: Item[] = [
+  { href: '/learning', icon: GraduationCap, title: 'learning.title', body: 'learning.short' },
+  { href: '/lifestyle', icon: Salad, title: 'lifestyle.title', body: 'lifestyle.short' },
+  { href: '/habits', icon: Sprout, title: 'habits.title', body: 'habits.short' },
 ];
 
 export function DiscoverScreen() {
@@ -59,6 +65,12 @@ export function DiscoverScreen() {
       <Card style={styles.list}>
         {TOOLS.map((x, i) => (
           <ListRow key={x.title} icon={x.icon} title={t(x.title)} subtitle={t(x.body)} onPress={() => router.push(x.href)} last={i === TOOLS.length - 1} />
+        ))}
+      </Card>
+      <SectionHeader title={t('discover.life')} />
+      <Card style={styles.list}>
+        {LIFE.map((x, i) => (
+          <ListRow key={x.title} icon={x.icon} title={t(x.title)} subtitle={t(x.body)} onPress={() => router.push(x.href)} last={i === LIFE.length - 1} />
         ))}
       </Card>
       <LearnTiles />

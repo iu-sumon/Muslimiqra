@@ -13,18 +13,17 @@ interface MenuTileProps {
   href: Href;
   label: string;
   icon: MenuIcon;
-  columns: 3 | 4;
 }
 
 /** An icon on a square in the brand colour, with its name below. */
-export function MenuTile({ href, label, icon: Icon, columns }: MenuTileProps) {
+export function MenuTile({ href, label, icon: Icon }: MenuTileProps) {
   const { brand } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => router.navigate(href)}
-      style={({ pressed }) => [styles.tile, { width: `${100 / columns}%` }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <LinearGradient colors={brand.tile} style={styles.icon}>
         <Icon ink={brand.gilt} />
@@ -55,7 +54,7 @@ export const MainMenu = memo(function MainMenu() {
     <ThemeOverride mode="sky">
       <LinearGradient colors={brand.panel} style={[styles.panel, { borderColor: brand.panelEdge }]}>
         {MAIN.map(({ href, label, icon }) => (
-          <MenuTile key={label} href={href} label={t(label)} icon={icon} columns={4} />
+          <MenuTile key={label} href={href} label={t(label)} icon={icon} />
         ))}
       </LinearGradient>
     </ThemeOverride>
@@ -73,7 +72,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
   },
-  tile: { alignItems: 'center', gap: 6 },
+  // Four in a row.
+  tile: { width: '25%', alignItems: 'center', gap: 6 },
   pressed: { opacity: 0.7 },
   icon: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 });

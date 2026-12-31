@@ -35,7 +35,7 @@ const RAYS = Array.from({ length: 12 }, (_, i) => {
 const CRESCENT = 'M3.4 -9.4 A10 10 0 1 0 9.4 3.4 A8 8 0 0 1 3.4 -9.4 Z';
 
 /** The day drawn as the sun's path, with the five prayers along it. The part behind the sun is gold, the part ahead is dotted, and the times when prayer is forbidden are red. Hidden from screen readers, which read the times below it. */
-export function DayArc({ times, next, nameOf, children }: { times: DayTimes; next: PrayerName; nameOf: (p: PrayerName) => string; children: ReactNode }) {
+export function DayArc({ times, marked, nameOf, children }: { times: DayTimes; marked: PrayerName; nameOf: (p: PrayerName) => string; children: ReactNode }) {
   const { colors, brand } = useTheme();
   const { t } = useI18n();
   const now = useNow(30_000);
@@ -90,8 +90,8 @@ export function DayArc({ times, next, nameOf, children }: { times: DayTimes; nex
               const { x, y } = point(STOPS[p]);
               return (
                 <G key={p}>
-                  {p === next ? <Circle cx={x} cy={y} r={9} fill="none" stroke={brand.glow} strokeWidth={1.8} /> : null}
-                  <Circle cx={x} cy={y} r={p === next ? 5 : 4.2} fill={p !== next && STOPS[p] <= place ? brand.glow : colors.text} />
+                  {p === marked ? <Circle cx={x} cy={y} r={9} fill="none" stroke={brand.glow} strokeWidth={1.8} /> : null}
+                  <Circle cx={x} cy={y} r={p === marked ? 5 : 4.2} fill={p !== marked && STOPS[p] <= place ? brand.glow : colors.text} />
                 </G>
               );
             })}
@@ -117,7 +117,7 @@ export function DayArc({ times, next, nameOf, children }: { times: DayTimes; nex
                 align={align}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.15}
-                style={[styles.label, { left: x + dx - (align === 'right' ? LABEL_WIDTH : 0), top: y + dy - LABEL_HEIGHT / 2 }, p === next && [styles.next, { color: brand.gilt }]]}
+                style={[styles.label, { left: x + dx - (align === 'right' ? LABEL_WIDTH : 0), top: y + dy - LABEL_HEIGHT / 2 }, p === marked && [styles.marked, { color: brand.gilt }]]}
               >
                 {nameOf(p)}
               </AppText>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   arc: { width: '100%', maxWidth: 420, alignSelf: 'center' },
   drawing: { ...StyleSheet.absoluteFill, pointerEvents: 'none' },
   label: { position: 'absolute', width: LABEL_WIDTH, lineHeight: LABEL_HEIGHT },
-  next: { fontFamily: fonts.semibold },
+  marked: { fontFamily: fonts.semibold },
   key: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   swatch: { width: 18, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: '#FFFFFF', backgroundColor: forbiddenRed },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingTop: HEAD + 24, paddingHorizontal: SIDE },

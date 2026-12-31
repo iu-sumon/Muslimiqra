@@ -87,8 +87,8 @@ describe('reducers', () => {
   it('gives a new home section its usual place in a saved order', () => {
     const order = (saved: unknown) => (parseSlice('settings', { homeOrder: saved }) as { homeOrder: string[] }).homeOrder;
     // Saved before the forbidden times were added, with the order changed by hand.
-    expect(order(['articles', 'shortcuts', 'amal', 'continue', 'inspiration', 'consistency', 'recent'])).toEqual(['forbidden', 'articles', 'shortcuts', 'amal', 'continue', 'inspiration', 'consistency', 'recent']);
-    expect(order(['recent', 'shortcuts', 'nonsense', 'shortcuts'])).toEqual(['forbidden', 'recent', 'articles', 'shortcuts', 'amal', 'continue', 'inspiration', 'consistency']);
+    expect(order(['articles', 'shortcuts', 'amal', 'continue', 'inspiration', 'consistency', 'recent'])).toEqual(['forbidden', 'articles', 'shortcuts', 'amal', 'habits', 'continue', 'inspiration', 'consistency', 'recent']);
+    expect(order(['recent', 'shortcuts', 'nonsense', 'shortcuts'])).toEqual(['forbidden', 'recent', 'articles', 'shortcuts', 'amal', 'habits', 'continue', 'inspiration', 'consistency']);
     expect(order(['amal', 'forbidden', 'shortcuts', 'continue', 'inspiration', 'consistency', 'recent', 'articles'])[0]).toBe('amal');
     expect(order(5)[0]).toBe('forbidden');
   });
@@ -174,6 +174,25 @@ describe('notification plan', () => {
     expect(plan).toHaveLength(MAX_PENDING);
     expect(plan.every((p) => p.at > now)).toBe(true);
     expect(plan.map((p) => +p.at)).toEqual(plan.map((p) => +p.at).sort((a, b) => a - b));
+  });
+  it('announces each prayer in its own words, with its own picture', () => {
+    const s = make();
+    s.dispatch(updateNotifications({ enabled: true }));
+    s.dispatch(updateSettings({ language: 'bn' }));
+    const reminders = { morning: false, evening: false, quran: false, dua: false, fasting: false, events: false };
+    s.dispatch(updateNotifications({ reminders }));
+    // From Monday morning on, so Friday's Dhuhr is among them.
+    const plan = planNotifications(s.getState(), now);
+    expect(plan.slice(0, 5).map((p) => [p.prayer, p.title, p.body])).toEqual([
+      ['dhuhr', 'যোহরের ওয়াক্ত শুরু হয়েছে', 'মিসওয়াক করে অজু করে নিন। দুনিয়ার ব্যস্ততা থামিয়ে যোহরের নামাজে দাঁড়িয়ে যান।'],
+      ['asr', 'আসরের ওয়াক্ত শুরু হয়েছে', 'মিসওয়াক করে অজু করে নিন। দিনের ব্যস্ততার মাঝেও আল্লাহর ডাকে সাড়া দিন।'],
+      ['maghrib', 'মাগরিবের ওয়াক্ত শুরু হয়েছে', 'মিসওয়াক করে অজু করে নিন। সূর্য ডুবে গেছে, এবার মাগরিবের নামাজ আদায় করুন।'],
+      ['isha', 'এশার ওয়াক্ত শুরু হয়েছে', 'মিসওয়াক করে অজু করে নিন। রাতের ইবাদত দিয়ে দিনটি পূর্ণ করুন। এশার নামাজ আদায় করুন।'],
+      ['fajr', 'ফজরের ওয়াক্ত শুরু হয়েছে', 'মিসওয়াক করে অজু করে নিন। ফজরের নামাজ আদায়ের মাধ্যমে আপনার দিনটি শুরু হোক আল্লাহর স্মরণে।'],
+    ]);
+    expect(plan.filter((p) => p.title === 'জুমার ওয়াক্ত শুরু হয়েছে').map((p) => p.at.toISOString().slice(0, 10))).toEqual(['2027-01-01']);
+    s.dispatch(updateNotifications({ before: 10 }));
+    expect(planNotifications(s.getState(), now)).toContainEqual(expect.objectContaining({ prayer: 'asr', title: 'আসর ১০ মিনিট পর' }));
   });
   it('schedules daily reminders at the chosen local time', () => {
     const s = make();

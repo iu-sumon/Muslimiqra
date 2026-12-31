@@ -46,6 +46,13 @@ Asma ul Husna, Hajj & Umrah, Kalima and Kids Zone are in `src/features/learn`. T
 - Hajj duas, kids' duas and manners reuse the bundled Hisn al-Muslim and Forty Hadith.
 - The meanings, pronunciations and Hajj steps were written for this app. Have a scholar review them before release.
 
+## Habit Tracker, Halal Lifestyle and Islamic Learning
+
+- Lessons (`src/features/learning/data.ts`) and lifestyle topics (`src/features/lifestyle/data.ts`) hold references only. The verses and hadith come from the bundled Quran and Forty Hadith, and `tests/life.test.ts` checks that every reference exists.
+- The lessons, summaries and quiz questions were written for this app. Have a scholar review them before release.
+- The ingredient list says what an ingredient is made from and gives no ruling beyond pork and intoxicants. Add an ingredient only with a source for its origin.
+- Habits and finished lessons are saved on the phone and included in backups.
+
 ## Find Mosque and Prayer Guide
 
 `src/features/mosque/nearby.ts` asks public Overpass servers for mosques in OpenStreetMap and works out distances on the device. The last result is saved for use without internet. Before release:

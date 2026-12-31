@@ -1,5 +1,5 @@
 import { nextSunnahFast, upcomingEvents } from '@/features/calendar/utils/events';
-import { PRAYERS } from '@/features/prayer/types';
+import { PRAYERS, type PrayerName } from '@/features/prayer/types';
 import { getDayTimes } from '@/features/prayer/utils/times';
 import { getI18n } from '@/i18n';
 import type { RootState } from '@/store/rootReducer';
@@ -11,6 +11,8 @@ export interface PlannedNotification {
   body: string;
   channel: 'prayer' | 'reminder';
   url: string;
+  /** Whose picture to show. */
+  prayer?: PrayerName;
 }
 
 export interface PlannerState extends Pick<RootState, 'settings' | 'notifications'> {
@@ -33,8 +35,8 @@ export function planNotifications(state: PlannerState, now: Date): PlannedNotifi
   const city = i18n.pick(location);
   const start = dateKeyOf(now, location.tz);
   const planned: PlannedNotification[] = [];
-  const add = (at: Date, title: string, body: string, channel: PlannedNotification['channel'], url: string) => {
-    if (at > now) planned.push({ at, title, body, channel, url });
+  const add = (at: Date, title: string, body: string, channel: PlannedNotification['channel'], url: string, prayer?: PrayerName) => {
+    if (at > now) planned.push({ at, title, body, channel, url, prayer });
   };
   const at = (base: Date, minutes: number) => new Date(base.getTime() + minutes * MINUTE);
 
@@ -43,10 +45,12 @@ export function planNotifications(state: PlannerState, now: Date): PlannedNotifi
     const times = getDayTimes(location, calculation, day);
     for (const p of PRAYERS) {
       if (!n.prayers[p]) continue;
-      const name = t(p === 'dhuhr' && weekdayOf(day) === 5 ? 'prayer.jumuah' : `prayer.${p}`);
-      const body = t('notify.prayerBody', { city, time: i18n.timeWithPeriod(times[p], location.tz) });
-      add(times[p], t('notify.prayerTitle', { name }), body, 'prayer', '/prayer');
-      if (n.before > 0) add(at(times[p], -n.before), t('notify.beforeTitle', { name, n: n.before }), body, 'prayer', '/prayer');
+      const called = p === 'dhuhr' && weekdayOf(day) === 5 ? 'jumuah' : p;
+      add(times[p], t(`alertTitles.${called}`), t(`alertTexts.${called}`), 'prayer', '/prayer', p);
+      if (n.before > 0) {
+        const body = t('notify.beforeBody', { city, time: i18n.timeWithPeriod(times[p], location.tz) });
+        add(at(times[p], -n.before), t('notify.beforeTitle', { name: t(`prayer.${called}`), n: n.before }), body, 'prayer', '/prayer', p);
+      }
     }
 
     const { reminders } = n;

@@ -11,6 +11,7 @@ import { moveHomeSectionUp, toggleHomeSection, type HomeSection } from '../slice
 const LABELS: Record<HomeSection, TranslationKey> = {
   forbidden: 'home.forbidden',
   amal: 'home.amal',
+  habits: 'habits.home',
   shortcuts: 'home.shortcuts',
   continue: 'quran.continue',
   inspiration: 'home.inspiration',

@@ -1,5 +1,5 @@
 /** Lapis is the brand colour: the blue of illuminated manuscripts. Gold marks the sun, and brass the verse numbers of the Quran. */
-export const palette = { lapis: '#2147C7', lapisLight: '#9DB4FF', gold: '#FFC74D', brass: '#D2A04A', lapisBright: '#5F84EC', night: '#0C1638', white: '#FFFFFF' } as const;
+export const palette = { lapis: '#2147C7', lapisLight: '#9DB4FF', gold: '#FFC74D', amber: '#D98500', brass: '#D2A04A', lapisBright: '#5F84EC', night: '#0C1638', white: '#FFFFFF' } as const;
 
 export interface ThemeColors {
   background: string;

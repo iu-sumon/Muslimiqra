@@ -2,10 +2,12 @@ import { combineReducers, createAction, type ThunkAction, type UnknownAction } f
 
 import amal from '@/features/amal/slice';
 import dua from '@/features/dua/slice';
+import habits from '@/features/habits/slice';
 import hifz from '@/features/hifz/slice';
 import insights from '@/features/insights/slice';
 import khatm from '@/features/khatm/slice';
 import learn from '@/features/learn/slice';
+import learning from '@/features/learning/slice';
 import notifications from '@/features/notifications/slice';
 import prayer from '@/features/prayer/slice';
 import qaza from '@/features/qaza/slice';
@@ -33,6 +35,8 @@ const combined = combineReducers({
   insights,
   zakat,
   learn,
+  habits,
+  learning,
   [quranApi.reducerPath]: quranApi.reducer,
 });
 

@@ -4,7 +4,7 @@ import { router, type Href } from 'expo-router';
 
 import { ProgressCard } from '@/components/cards/ProgressCard';
 import { AppText, ArabicText, Card, Checkbox, EmptyState, IconButton, ListRow, SectionHeader, SegmentedControl } from '@/components/common';
-import { BadgeCheck, Blocks, Book, Calendar, ChevronRight, Clock, Hands, History, Layers, MapPinned, Moon, PersonStanding, Scroll, Share } from '@/components/common/icons';
+import { BadgeCheck, Blocks, Book, Calendar, ChevronRight, Clock, GraduationCap, Hands, History, Layers, MapPinned, Moon, PersonStanding, Salad, Scroll, Share, Sprout } from '@/components/common/icons';
 import { articles, getHadiths, getSurahMeta, getVerse } from '@/content';
 import { DAILY_VERSES } from '@/content/quranicDuas';
 import { AMAL_IDS, toggleAmal, type AmalId } from '@/features/amal/slice';
@@ -85,6 +85,9 @@ const SHORTCUTS: { href: Href; icon: MenuIcon; label: TranslationKey }[] = [
   { href: '/hadith', icon: lineIcon(Scroll), label: 'home.hadith' },
   { href: '/qaza', icon: lineIcon(Layers), label: 'home.qaza' },
   { href: '/kids', icon: lineIcon(Blocks), label: 'kids.title' },
+  { href: '/habits', icon: lineIcon(Sprout), label: 'habits.title' },
+  { href: '/lifestyle', icon: lineIcon(Salad), label: 'lifestyle.title' },
+  { href: '/learning', icon: lineIcon(GraduationCap), label: 'learning.title' },
 ];
 
 export const Shortcuts = memo(function Shortcuts() {
@@ -96,7 +99,7 @@ export const Shortcuts = memo(function Shortcuts() {
       </AppText>
       <View style={styles.grid}>
         {SHORTCUTS.map(({ href, icon, label }) => (
-          <MenuTile key={label} href={href} label={t(label)} icon={icon} columns={3} />
+          <MenuTile key={label} href={href} label={t(label)} icon={icon} />
         ))}
       </View>
     </Card>

@@ -91,3 +91,10 @@ export function getPrayerMoment(place: Place, settings: CalculationSettings, now
     since: forenoon ? times.sunrise : times[last],
   };
 }
+
+/** What Home counts down to: the end of the prayer whose time it is, or the start of Dhuhr while there is none. */
+export function getCountdown({ current, next, nextAt, times }: PrayerMoment): { prayer: PrayerName; ends: boolean; at: Date } {
+  if (!current) return { prayer: next, ends: false, at: nextAt };
+  // Fajr ends at sunrise, and the others when the next one begins.
+  return { prayer: current, ends: true, at: current === 'fajr' ? times.sunrise : nextAt };
+}

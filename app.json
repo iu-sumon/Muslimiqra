@@ -3,17 +3,18 @@
     "name": "Muslimiqra",
     "slug": "day-of-muslims",
     "scheme": "dayofmuslims",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0A0F1E",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.dayofmuslims.app"
+      "bundleIdentifier": "com.muslimiqra.app"
     },
     "android": {
-      "package": "com.dayofmuslims.app",
+      "package": "com.muslimiqra.app",
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#1B3796",
         "foregroundImage": "./assets/android-icon-foreground.png",

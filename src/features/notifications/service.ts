@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 
 import { getI18n } from '@/i18n';
 
+import { getPictures } from './pictures';
 import { type PlannerState, planNotifications } from './planner';
 
 export const notificationsSupported = Platform.OS === 'android' || Platform.OS === 'ios';
@@ -74,10 +75,11 @@ async function apply(state: PlannerState, outdated: () => boolean) {
       importance: N.AndroidImportance.DEFAULT,
     });
   }
+  const pictures = await getPictures();
   for (const item of plan) {
     if (outdated()) return;
     await N.scheduleNotificationAsync({
-      content: { title: item.title, body: item.body, sound: true, data: { url: item.url } },
+      content: { title: item.title, body: item.body, sound: true, data: { url: item.url }, image: item.prayer && pictures[item.prayer] },
       trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: item.at, channelId: item.channel },
     });
   }

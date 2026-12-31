@@ -6,10 +6,13 @@ import { z } from 'zod';
 
 import { AMAL_IDS, amalInitial } from '@/features/amal/slice';
 import { duaInitial } from '@/features/dua/slice';
+import { ICONS, PRESET_IDS } from '@/features/habits/presets';
+import { habitsInitial, MAX_HABITS, MAX_TARGET } from '@/features/habits/slice';
 import { hifzInitial, INTERVALS, passageId } from '@/features/hifz/slice';
 import { insightsInitial } from '@/features/insights/slice';
 import { khatmInitial } from '@/features/khatm/slice';
 import { learnInitial, ROUNDS } from '@/features/learn/slice';
+import { learningInitial } from '@/features/learning/slice';
 import { notificationInitial, REMINDERS } from '@/features/notifications/slice';
 import { prayerInitial } from '@/features/prayer/slice';
 import { HIGH_LATITUDE_RULES, METHODS, PRAYERS, TIME_NAMES } from '@/features/prayer/types';
@@ -41,6 +44,19 @@ const position = z.object({
   ayah: z.number().int().min(1).max(286),
   at: z.number(),
 });
+
+const savedHabit = z
+  .object({
+    id: z.string().min(1).max(60),
+    preset: z.enum(PRESET_IDS).nullable().catch(null),
+    title: z.string().max(60).catch(''),
+    icon: z.enum(ICONS).catch('star'),
+    days: z.array(z.number().int().min(0).max(6)).min(1),
+    target: z.number().int().min(1).max(MAX_TARGET).catch(1),
+    since: dateKey,
+  })
+  // A habit needs a name.
+  .refine((h) => h.preset || h.title);
 
 const s = settingsInitial;
 const p = prayerInitial;
@@ -191,6 +207,18 @@ export const schemas = {
     rites: z.array(z.string().max(40)).catch(learnInitial.rites),
     rounds: numbers(['tawaf', 'sai'], learnInitial.rounds, z.number().int().min(0).max(ROUNDS)),
   }),
+  habits: z.object({
+    // One damaged habit is left out. The others stay.
+    list: z
+      .array(z.unknown())
+      .catch(habitsInitial.list)
+      .transform((saved) => {
+        const good = saved.flatMap((x) => savedHabit.safeParse(x).data ?? []);
+        return good.filter((h, i) => good.findIndex((o) => o.id === h.id) === i).slice(0, MAX_HABITS);
+      }),
+    log: z.record(dateKey, z.record(z.string(), z.number().int().min(1).max(MAX_TARGET))).catch(habitsInitial.log),
+  }),
+  learning: z.object({ done: z.array(z.string().max(40)).catch(learningInitial.done) }),
 };
 
 export type PersistedKey = keyof typeof schemas;

@@ -1,6 +1,8 @@
 import type { Href } from 'expo-router';
 
 import { articles, getHadiths, type Hadith } from '@/content';
+import { LESSONS } from '@/features/learning/data';
+import { TOPIC_IDS, TOPICS } from '@/features/lifestyle/data';
 import { getI18n, type TranslationKey } from '@/i18n';
 
 const PAGES: { href: Href; title: TranslationKey; body?: TranslationKey }[] = [
@@ -11,6 +13,10 @@ const PAGES: { href: Href; title: TranslationKey; body?: TranslationKey }[] = [
   { href: '/pillars', title: 'pillars.title', body: 'pillars.short' },
   { href: '/kalima', title: 'kalima.title', body: 'kalima.short' },
   { href: '/kids', title: 'kids.title', body: 'kids.short' },
+  { href: '/learning', title: 'learning.title', body: 'learning.short' },
+  { href: '/lifestyle', title: 'lifestyle.title', body: 'lifestyle.short' },
+  { href: '/lifestyle/ingredients', title: 'lifestyle.ingredients', body: 'lifestyle.ingredientsShort' },
+  { href: '/habits', title: 'habits.title', body: 'habits.short' },
   { href: '/khatm', title: 'khatm.title', body: 'khatm.subtitle' },
   { href: '/hifz', title: 'hifz.title', body: 'hifz.short' },
   { href: '/insights', title: 'insights.title', body: 'insights.short' },
@@ -48,6 +54,8 @@ let index: PageHit[] | undefined;
 const getIndex = () =>
   (index ??= [
     ...PAGES.map((p) => ({ href: p.href, title: both(p.title), body: p.body && both(p.body) })),
+    ...TOPIC_IDS.map((id) => ({ href: `/lifestyle/${id}` as Href, title: TOPICS[id].title, body: both('lifestyle.title') })),
+    ...LESSONS.map(({ lesson, course }) => ({ href: `/learning/lesson/${lesson.id}` as Href, title: lesson.title, body: both(`learning.${course}`) })),
     ...articles.map((a) => ({ href: `/article/${a.id}` as Href, title: { bn: a.bn.title, en: a.en.title }, body: { bn: a.bn.summary, en: a.en.summary } })),
   ]);
 
