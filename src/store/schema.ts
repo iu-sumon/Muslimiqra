@@ -18,7 +18,7 @@ import { prayerInitial } from '@/features/prayer/slice';
 import { HIGH_LATITUDE_RULES, METHODS, PRAYERS, TIME_NAMES } from '@/features/prayer/types';
 import { qazaInitial, QAZA_IDS } from '@/features/qaza/slice';
 import { PAGE_COLORS, quranInitial } from '@/features/quran/slice';
-import { fastingInitial, RAMADAN_TASKS } from '@/features/ramadan/slice';
+import { fastingInitial, MAX_KHATMS, MAX_PEOPLE, PREPARATIONS, RAMADAN_TASKS } from '@/features/ramadan/slice';
 import { HOME_SECTIONS, settingsInitial, THEME_MODES, type HomeSection } from '@/features/settings/slice';
 import { tasbihInitial } from '@/features/tasbih/slice';
 import { COLOR_THEMES } from '@/theme/brands';
@@ -149,6 +149,12 @@ export const schemas = {
     log: z.record(dateKey, z.enum(['kept', 'missed'])).catch(fastingInitial.log),
     tasks: z.record(dateKey, z.array(z.enum(RAMADAN_TASKS))).catch(fastingInitial.tasks),
     imsakMinutes: z.number().int().min(0).max(30).catch(fastingInitial.imsakMinutes),
+    preparation: z.object({ year: z.number().int(), done: z.array(z.enum(PREPARATIONS)) }).catch(fastingInitial.preparation),
+    nights: z.array(dateKey).catch(fastingInitial.nights),
+    khatms: z.number().int().min(1).max(MAX_KHATMS).catch(fastingInitial.khatms),
+    fitra: z
+      .object({ people: z.number().int().min(1).max(MAX_PEOPLE), rate: z.string().regex(/^\d*\.?\d*$/).max(10) })
+      .catch(fastingInitial.fitra),
   }),
   qaza: z.object({
     remaining: numbers(QAZA_IDS, qazaInitial.remaining),

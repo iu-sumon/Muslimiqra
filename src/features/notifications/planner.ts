@@ -4,6 +4,7 @@ import { getDayTimes } from '@/features/prayer/utils/times';
 import { getI18n } from '@/i18n';
 import type { RootState } from '@/store/rootReducer';
 import { addDays, dateKeyOf, weekdayOf, zonedParts } from '@/utils/date';
+import { toHijri } from '@/utils/hijri';
 
 export interface PlannedNotification {
   at: Date;
@@ -23,6 +24,8 @@ export interface PlannerState extends Pick<RootState, 'settings' | 'notification
 export const MAX_PENDING = 60;
 const HORIZON_DAYS = 10;
 const MINUTE = 60_000;
+/** Minutes left for suhoor when its reminder comes. */
+export const SUHOOR_LEAD = 45;
 
 /** Works out the soonest notifications to hand to the system. Pure, so it can be tested. */
 export function planNotifications(state: PlannerState, now: Date): PlannedNotification[] {
@@ -54,6 +57,10 @@ export function planNotifications(state: PlannerState, now: Date): PlannedNotifi
     }
 
     const { reminders } = n;
+    if (reminders.suhoor && toHijri(day, settings.hijriOffset).month === 9) {
+      const text = t('notify.suhoorText', { n: SUHOOR_LEAD, time: i18n.timeWithPeriod(times.fajr, location.tz) });
+      add(at(times.fajr, -SUHOOR_LEAD), t('notify.suhoorTitle'), text, 'reminder', '/ramadan');
+    }
     if (reminders.morning) add(at(times.fajr, 30), t('notify.morning'), t('notify.morningText'), 'reminder', '/dua/morning');
     if (reminders.evening) add(at(times.asr, 30), t('notify.evening'), t('notify.eveningText'), 'reminder', '/dua/evening');
 

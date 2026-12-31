@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { PRAYERS, type PrayerName } from '@/features/prayer/types';
 
-export const REMINDERS = ['morning', 'evening', 'quran', 'dua', 'fasting', 'events'] as const;
+export const REMINDERS = ['morning', 'evening', 'quran', 'dua', 'fasting', 'suhoor', 'events'] as const;
 export type ReminderId = (typeof REMINDERS)[number];
 
 export interface NotificationState {
@@ -21,7 +21,7 @@ export const notificationInitial: NotificationState = {
   enabled: false,
   prayers: Object.fromEntries(PRAYERS.map((p) => [p, true])) as Record<PrayerName, boolean>,
   before: 0,
-  reminders: { morning: true, evening: true, quran: false, dua: false, fasting: false, events: true },
+  reminders: { morning: true, evening: true, quran: false, dua: false, fasting: false, suhoor: false, events: true },
   quranAt: 21 * 60,
   duaAt: 9 * 60,
 };

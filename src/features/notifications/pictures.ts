@@ -25,7 +25,10 @@ async function copyPictures(): Promise<PictureUris> {
   const uris: PictureUris = {};
   for (const prayer of PRAYERS) {
     try {
-      const { localUri } = await Asset.fromModule(PICTURES[prayer]).downloadAsync();
+      const asset = Asset.fromModule(PICTURES[prayer]);
+      // In an installed Android app a picture counts as downloaded while it is only a resource name, which has no scheme. This makes it a file.
+      if (!asset.localUri?.includes(':')) asset.downloaded = false;
+      const { localUri } = await asset.downloadAsync();
       if (!localUri) continue;
       const file = new File(Paths.document, `alert-${prayer}.png`);
       await new File(localUri).copy(file, { overwrite: true });
