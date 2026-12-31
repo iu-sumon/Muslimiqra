@@ -15,6 +15,7 @@ import { spacing, ThemeOverride, useTheme } from '@/theme';
 import { addDays, weekdayOf, type DateKey } from '@/utils/date';
 import { toHijri } from '@/utils/hijri';
 
+import { JamaatCard } from '../components/JamaatCard';
 import { MosqueScene } from '../components/MosqueScene';
 import { PrayerDial } from '../components/PrayerDial';
 import { PrayerRow, SunriseMark } from '../components/PrayerRow';
@@ -69,6 +70,7 @@ export function PrayerScreen() {
       <View style={{ backgroundColor: colors.background, marginTop: -1 }}>
         <View style={[styles.column, styles.sheet]}>
           <Schedule nameOn={nameOn} />
+          <JamaatCard />
           <Card style={styles.links}>
             <ListRow icon={Calendar} title={t('prayer.monthly')} onPress={() => router.push('/monthly')} />
             <ListRow icon={Bell} title={t('settings.notifications')} onPress={() => router.push('/settings/notifications')} />

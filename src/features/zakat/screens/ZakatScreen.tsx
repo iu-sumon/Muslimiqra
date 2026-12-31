@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { spacing } from '@/theme';
 
 import { calculateZakat, cleanAmount, formatMoney } from '../calculate';
+import { ZakatYear } from '../components/ZakatYear';
 import { clearZakat, setZakatUnit, setZakatValue, updateZakat, type WeightUnit, type ZakatField } from '../slice';
 
 export function ZakatScreen() {
@@ -118,6 +119,8 @@ export function ZakatScreen() {
           {t('zakat.basisNote')}
         </AppText>
       </Card>
+
+      <ZakatYear due={result.zakat} />
 
       <SectionHeader title={t('zakat.about')} />
       <Card style={styles.card}>

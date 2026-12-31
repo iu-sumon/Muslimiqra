@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
 import { AppText, ArabicText, BottomSheet, Card, ChipRow, EmptyState, IconButton, ListRow, PrimaryButton, Screen, SectionHeader } from '@/components/common';
-import { Book, Check, ChevronRight, History, Plus, Reset, Trash } from '@/components/common/icons';
+import { Book, Check, ChevronRight, Hands, History, Plus, Reset, Trash } from '@/components/common/icons';
 import { TextField } from '@/components/forms/TextField';
 import { getVerse } from '@/content';
+import { addAmal } from '@/features/amal/slice';
 import { useToday } from '@/features/prayer/hooks';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useI18n, type I18n } from '@/i18n';
@@ -18,9 +19,11 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { radius, spacing, useTheme } from '@/theme';
 import { toLatinDigits } from '@/utils/number';
 
+import { AfterPrayerSteps } from '../components/AfterPrayer';
 import { Counter } from '../components/Counter';
+import { TasbihStats } from '../components/TasbihStats';
 import { PRESETS, TARGETS } from '../data';
-import { addDhikr, increment, removeDhikr, resetCount, selectDhikr, setTarget, type CustomDhikr } from '../slice';
+import { addDhikr, AFTER_PRAYER, increment, removeDhikr, resetCount, selectDhikr, setTarget, startSet, stopSet, type CustomDhikr } from '../slice';
 
 const CONFIRM_MS = 3000;
 const BODY_WIDTH = 520;
@@ -46,7 +49,7 @@ export function TasbihScreen() {
   const haptics = useHaptics();
   const dispatch = useAppDispatch();
   const today = useToday();
-  const { activeId, counts, targets, custom, history } = useAppSelector((s) => s.tasbih);
+  const { activeId, counts, targets, custom, history, set, goal } = useAppSelector((s) => s.tasbih);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [confirming, setConfirming] = useState(false);
 
@@ -57,10 +60,17 @@ export function TasbihScreen() {
   }, [confirming]);
 
   const all = listDhikr(custom, i18n);
-  const active = all.find((d) => d.id === activeId) ?? all[0]!;
-  const count = counts[active.id] ?? 0;
-  const target = targets[active.id] ?? active.target;
+  // During the tasbih after a prayer, its steps decide what is counted.
+  const step = set ? AFTER_PRAYER[set.step] : undefined;
+  const active = all.find((d) => d.id === (step?.id ?? activeId)) ?? all[0]!;
+  const count = set ? set.count : (counts[active.id] ?? 0);
+  const target = step?.count ?? targets[active.id] ?? active.target;
+  const finished = !!set && !step;
   const forgiveness = active.id === 'istighfar';
+  // These two also count towards today's worship on Home.
+  const amal = active.id === 'istighfar' || active.id === 'durood' ? active.id : null;
+  const amalCount = useAppSelector((s) => (amal ? (s.amal.counts[today]?.[amal] ?? 0) : 0));
+  const amalTarget = useAppSelector((s) => (amal ? s.amal.targets[amal] : 0));
   const todayTotal = Object.values(history[today] ?? {}).reduce((a, b) => a + b, 0);
 
   const onCount = () => {
@@ -68,6 +78,7 @@ export function TasbihScreen() {
     else haptics.tap();
     setConfirming(false);
     dispatch(increment(today));
+    if (amal) dispatch(addAmal({ date: today, id: amal, by: 1 }));
   };
   const onReset = () => {
     if (!confirming) return setConfirming(true);
@@ -79,38 +90,55 @@ export function TasbihScreen() {
     <Screen
       scroll={false}
       title={t('tasbih.title')}
-      subtitle={`${t('tasbih.todayTotal')}: ${num(todayTotal)}`}
+      subtitle={goal ? t('track.goalLine', { done: todayTotal, goal }) : `${t('tasbih.todayTotal')}: ${num(todayTotal)}`}
       right={<IconButton icon={History} tone="surface" label={t('tasbih.history')} onPress={() => setSheet('history')} />}
     >
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + spacing.lg }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('tasbih.choose')}: ${active.title}`}
-          onPress={() => setSheet('choose')}
-          style={({ pressed }) => [styles.dhikr, { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-        >
-          <View style={styles.flex}>
-            {active.arabic ? (
-              <ArabicText size={26} align="center">
-                {active.arabic}
-              </ArabicText>
-            ) : null}
-            <AppText variant="title" align="center">
-              {active.title}
-            </AppText>
-          </View>
-          <ChevronRight size={20} color={colors.textSecondary} />
-        </Pressable>
+        <AfterPrayerSteps />
+        {finished ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('tasbih.choose')}: ${active.title}`}
+            onPress={() => setSheet('choose')}
+            style={({ pressed }) => [styles.dhikr, { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
+          >
+            <View style={styles.flex}>
+              {active.arabic ? (
+                <ArabicText size={26} align="center">
+                  {active.arabic}
+                </ArabicText>
+              ) : null}
+              <AppText variant="title" align="center">
+                {active.title}
+              </AppText>
+            </View>
+            <ChevronRight size={20} color={colors.textSecondary} />
+          </Pressable>
+        )}
 
-        <Counter count={count} target={target} label={active.title} size={Math.min(width - 88, height * 0.34, 320)} onPress={onCount} />
+        {finished ? null : <Counter count={count} target={target} label={active.title} size={Math.min(width - 88, height * 0.34, 320)} onPress={onCount} />}
+        {amal ? (
+          <AppText variant="label" align="center" color={amalCount >= amalTarget ? 'accentText' : 'textSecondary'}>
+            {t('amal.today', { done: amalCount, target: amalTarget })}
+          </AppText>
+        ) : null}
 
-        <ChipRow
-          label={t('tasbih.target')}
-          options={TARGETS.map((value) => ({ value: value as number, label: value ? num(value) : t('tasbih.noTarget') }))}
-          value={target}
-          onChange={(value) => dispatch(setTarget(value))}
+        {set ? null : (
+          <ChipRow
+            label={t('tasbih.target')}
+            options={TARGETS.map((value) => ({ value: value as number, label: value ? num(value) : t('tasbih.noTarget') }))}
+            value={target}
+            onChange={(value) => dispatch(setTarget(value))}
+          />
+        )}
+        {finished ? null : <PrimaryButton kind="soft" icon={Reset} disabled={count === 0} label={t(confirming ? 'tasbih.resetConfirm' : 'tasbih.reset')} onPress={onReset} />}
+        <PrimaryButton
+          kind={finished ? 'filled' : 'soft'}
+          icon={Hands}
+          label={t(finished ? 'track.setAgain' : set ? 'track.setStop' : 'track.afterPrayer')}
+          onPress={() => dispatch(set && !finished ? stopSet() : startSet())}
         />
-        <PrimaryButton kind="soft" icon={Reset} disabled={count === 0} label={t(confirming ? 'tasbih.resetConfirm' : 'tasbih.reset')} onPress={onReset} />
+        {finished ? <PrimaryButton kind="soft" label={t('track.setStop')} onPress={() => dispatch(stopSet())} /> : null}
         {forgiveness ? (
           <VerseNote surah={71} ayah={10} source={t('tasbih.forgiveRef')}>
             <AppText style={styles.noteText}>{t('tasbih.hundred')}</AppText>
@@ -155,6 +183,7 @@ export function TasbihScreen() {
       </BottomSheet>
 
       <BottomSheet visible={sheet === 'history'} onClose={() => setSheet(null)} title={t('tasbih.history')}>
+        <TasbihStats />
         <CountHistory all={all} />
       </BottomSheet>
     </Screen>

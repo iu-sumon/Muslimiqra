@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, ArabicText, BottomSheet, ChipRow, EmptyState, ErrorState, ListRow, LoadingSkeleton } from '@/components/common';
-import { Bookmark, Book, Play, Repeat, Share, Words } from '@/components/common/icons';
+import { Bookmark, Book, Pencil, Play, Repeat, RepeatAll, Share, Words } from '@/components/common/icons';
 import { getSurahMeta } from '@/content';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useI18n } from '@/i18n';
@@ -15,6 +15,8 @@ import { playFrom } from '../recitation';
 import { shareVerse } from '../shareVerse';
 import { toggleBookmark, updateQuranPrefs } from '../slice';
 
+import { VerseNote, VerseRange } from './VerseTools';
+
 interface VerseSheetsProps {
   surah: number;
   /** The verse whose menu is open, or null. */
@@ -23,7 +25,7 @@ interface VerseSheetsProps {
   onClose: () => void;
 }
 
-type SheetView = 'menu' | 'words' | 'tafsir';
+type SheetView = 'menu' | 'words' | 'tafsir' | 'note' | 'range';
 
 /** Actions for one verse. Word meanings and tafsir replace the menu inside the same sheet. */
 export function VerseSheets({ surah, ayah, translation, onClose }: VerseSheetsProps) {
@@ -41,15 +43,19 @@ export function VerseSheets({ surah, ayah, translation, onClose }: VerseSheetsPr
     setView('menu');
   };
   const ref = t('quran.ayahRef', { surah: i18n.pick(getSurahMeta(surah)), ayah: `${surah}:${shown}` });
-  const title = view === 'menu' ? ref : `${t(`quran.${view}`)}, ${i18n.num(`${surah}:${shown}`)}`;
+  const title = view === 'menu' ? ref : `${t(view === 'note' || view === 'range' ? `track.${view}` : `quran.${view}`)}, ${i18n.num(`${surah}:${shown}`)}`;
   return (
     <BottomSheet visible={ayah !== null} onClose={close} title={title}>
       {view === 'menu' ? (
         <VerseMenu surah={surah} ayah={shown} translation={translation} onClose={close} onView={setView} />
       ) : view === 'words' ? (
         <WordList verse={`${surah}:${shown}`} />
-      ) : (
+      ) : view === 'tafsir' ? (
         <Tafsir verse={`${surah}:${shown}`} />
+      ) : view === 'note' ? (
+        <VerseNote surah={surah} ayah={shown} onDone={close} />
+      ) : (
+        <VerseRange surah={surah} ayah={shown} onDone={close} />
       )}
     </BottomSheet>
   );
@@ -70,6 +76,7 @@ function VerseMenu({ surah, ayah, translation, onClose, onView }: VerseMenuProps
   const dispatch = useAppDispatch();
   const reciterId = useAppSelector((s) => s.quran.prefs.reciterId);
   const bookmarked = useAppSelector((s) => s.quran.bookmarks.some((b) => b.surah === surah && b.ayah === ayah));
+  const noted = useAppSelector((s) => !!s.quran.notes[`${surah}:${ayah}`]);
   const run = (action: () => void) => {
     action();
     onClose();
@@ -79,6 +86,7 @@ function VerseMenu({ surah, ayah, translation, onClose, onView }: VerseMenuProps
     <View>
       <ListRow icon={Play} title={t('quran.playFrom')} onPress={() => run(() => playFrom(surah, ayah, reciterId))} right={<View />} />
       <ListRow icon={Repeat} title={t('quran.repeat')} onPress={() => run(() => playFrom(surah, ayah, reciterId, true))} right={<View />} />
+      <ListRow icon={RepeatAll} title={t('track.range')} onPress={() => onView('range')} />
       <ListRow icon={Words} title={t('quran.words')} onPress={() => onView('words')} />
       <ListRow icon={Book} title={t('quran.tafsir')} onPress={() => onView('tafsir')} />
       <ListRow
@@ -92,6 +100,7 @@ function VerseMenu({ surah, ayah, translation, onClose, onView }: VerseMenuProps
         }
         right={<View />}
       />
+      <ListRow icon={Pencil} title={t(noted ? 'track.noteEdit' : 'track.note')} onPress={() => onView('note')} />
       <ListRow icon={Share} title={t('common.share')} onPress={() => run(share)} right={<View />} last />
     </View>
   );

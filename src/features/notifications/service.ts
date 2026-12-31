@@ -46,6 +46,9 @@ export async function requestExactAlarmPermission(): Promise<boolean> {
   return !!N && (await N.requestExactAlarmPermissionsAsync()).granted;
 }
 
+/** Well under Android's limit of 500 alarms for one app. */
+const ANDROID_LIMIT = 200;
+
 let queue: Promise<void> = Promise.resolve();
 let latest = 0;
 
@@ -60,7 +63,7 @@ async function apply(state: PlannerState, outdated: () => boolean) {
   const N = getModule();
   if (!N) return;
   await N.cancelAllScheduledNotificationsAsync();
-  const plan = planNotifications(state, new Date());
+  const plan = planNotifications(state, new Date(), Platform.OS === 'android' ? ANDROID_LIMIT : undefined);
   if (!plan.length || !(await N.getPermissionsAsync()).granted) return;
 
   if (Platform.OS === 'android') {

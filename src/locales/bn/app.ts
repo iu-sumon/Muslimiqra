@@ -218,6 +218,12 @@ export const notify = {
   suhoorText: 'সাহরি শেষ হতে {n} মিনিট বাকি। শেষ সময় {time}।',
   eventTitle: 'আগামীকাল {name}',
   eventText: 'স্থানীয় চাঁদ দেখার খবর মিলিয়ে নিন',
+  tahajjud: 'তাহাজ্জুদ',
+  days: 'আমার বিশেষ দিন',
+  tahajjudTitle: 'তাহাজ্জুদের সময়',
+  tahajjudText: 'রাতের শেষ অংশ চলছে। ফজর শুরু হবে {time}।',
+  habitTitle: 'আজকের অভ্যাস',
+  dayText: '{date}',
   channelPrayer: 'নামাজের সময়',
   channelReminder: 'স্মরণ',
 };

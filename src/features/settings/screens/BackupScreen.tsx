@@ -2,18 +2,29 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useStore } from 'react-redux';
 
-import { AppText, Card, PrimaryButton, Screen } from '@/components/common';
-import { Check, Database, Undo } from '@/components/common/icons';
+import { AppText, Card, ListRow, PrimaryButton, Screen } from '@/components/common';
+import { Check, Database, History, Undo } from '@/components/common/icons';
+import { useToday } from '@/features/prayer/hooks';
+import { updateSettings } from '@/features/settings/slice';
 import { useI18n, type TranslationKey } from '@/i18n';
 import { pickBackupFile, saveBackupFile } from '@/services/backupFile';
 import { restoreState, type RootState } from '@/store';
 import { createBackup, readBackup } from '@/store/persist';
+import { useAppSelector } from '@/store/hooks';
 import { spacing } from '@/theme';
+import { toEpochDay } from '@/utils/date';
+
+/** After this many days a new backup is suggested. */
+const OLD = 30;
 
 type Status = { key: TranslationKey; error: boolean } | null;
 
 export function BackupScreen() {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
+  const today = useToday();
+  const lastBackup = useAppSelector((s) => s.settings.lastBackup);
+  const age = lastBackup ? toEpochDay(today) - toEpochDay(lastBackup) : 0;
   const store = useStore<RootState>();
   const [status, setStatus] = useState<Status>(null);
   const [pending, setPending] = useState<ReturnType<typeof readBackup>>(null);
@@ -25,6 +36,7 @@ export function BackupScreen() {
   const exportData = () =>
     run(async () => {
       await saveBackupFile(createBackup(store.getState()));
+      store.dispatch(updateSettings({ lastBackup: today }));
       return { key: 'backup.exported', error: false };
     });
   const chooseFile = () =>
@@ -44,6 +56,14 @@ export function BackupScreen() {
   return (
     <Screen title={t('settings.backup')}>
       <AppText color="textSecondary">{t('backup.body')}</AppText>
+      <Card style={styles.last}>
+        <ListRow
+          icon={History}
+          title={lastBackup ? t('track.lastBackup', { date: i18n.date(lastBackup) }) : t('track.neverBackup')}
+          subtitle={age >= OLD ? t('track.oldBackup', { n: age }) : undefined}
+          last
+        />
+      </Card>
       <Card style={styles.card}>
         <PrimaryButton icon={Database} label={t('backup.export')} onPress={exportData} />
         {pending ? (
@@ -64,4 +84,4 @@ export function BackupScreen() {
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: spacing.md } });
+const styles = StyleSheet.create({ card: { gap: spacing.md }, last: { paddingVertical: spacing.xs } });

@@ -218,6 +218,12 @@ export const notify = {
   suhoorText: 'Suhoor ends in {n} minutes, at {time}.',
   eventTitle: 'Tomorrow: {name}',
   eventText: 'Check your local moon-sighting announcement',
+  tahajjud: 'Tahajjud',
+  days: 'My own days',
+  tahajjudTitle: 'Time for Tahajjud',
+  tahajjudText: 'It is the last part of the night. Fajr begins at {time}.',
+  habitTitle: "Today's habits",
+  dayText: '{date}',
   channelPrayer: 'Prayer times',
   channelReminder: 'Reminders',
 };

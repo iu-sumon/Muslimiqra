@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   timeCell: { width: 58 },
   status: { width: 34, alignItems: 'center' },
   missed: { width: 20, height: 20, borderRadius: 10, borderWidth: 5 },
-  nightCell: { width: '20%', alignItems: 'center', gap: 2 },
+  nightCell: { width: '19.9%', alignItems: 'center', gap: 2 },
   night: { width: 50, height: 58, borderRadius: radius.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   nightDate: { fontSize: 11, lineHeight: 18 },
   dua: { borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },

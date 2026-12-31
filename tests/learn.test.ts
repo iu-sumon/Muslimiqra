@@ -111,6 +111,6 @@ describe('learning progress', () => {
     const s = make();
     s.dispatch(toggleName(5));
     expect(readBackup(createBackup(s.getState()))?.learn).toEqual(s.getState().learn);
-    expect(parseSlice('learn', { names: 'x', stars: -4, rounds: { tawaf: 99, sai: 3 } })).toEqual({ names: [], letters: [], stars: 0, rites: [], rounds: { tawaf: 0, sai: 3 } });
+    expect(parseSlice('learn', { names: 'x', stars: -4, rounds: { tawaf: 99, sai: 3 } })).toEqual({ kalimas: [], trip: null, packing: [], names: [], letters: [], stars: 0, rites: [], rounds: { tawaf: 0, sai: 3 } });
   });
 });

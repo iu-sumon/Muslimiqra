@@ -77,6 +77,34 @@ These are listed on the Discover tab. Each one has its own folder in `src/featur
 
 The margins around sunrise, noon and sunset are fixed estimates, set in `special/windows.ts`. Have a scholar review the texts of the special times and zakat pages before release.
 
+## Extra tools in each section
+
+Most sections have one tool beyond their basic page. Texts are in `src/locales/*/track.ts`, and the calculations are in plain files that `tests/advanced.test.ts` covers.
+
+| Section | Tool | Calculation |
+| --- | --- | --- |
+| Tasbih | Guided tasbih after prayer, daily goal, last 7 days | `tasbih/stats.ts` |
+| Qaza | Estimate from years missed, date to finish | `qaza/plan.ts` |
+| Quran | Notes on verses, repeat a range, sleep timer | `quran/recitation.ts` |
+| Quran plan, memorisation | Reading pace, reviews due in the next 7 days | `khatm/pace.ts`, `hifz/forecast.ts` |
+| My progress | Weekly report to share | `insights/report.ts` |
+| Habits | Reminder time for each habit | `notifications/planner.ts` |
+| Zakat | Zakat year and payments | `zakat/year.ts` |
+| Duas | One dua at a time with a counter | `dua/session.ts` |
+| Calendar | Date converter, own days with a reminder | `calendar/utils/ownDays.ts` |
+| Qibla | Direction from the sun | `qibla/sun.ts` |
+| Special times | Tahajjud reminder | `notifications/planner.ts` |
+| Prayer | Congregation marks, all times of any day in the month | |
+| Mosques | Saved mosques and their jamaat times | `mosque/jamaat.ts` |
+| Learning, 99 names | Mixed quiz, meaning quiz | `learning/review.ts`, `learn/namesQuiz.ts` |
+| Kalima, Hajj, Kids | Memorised marks, trip countdown and packing list, badges | `learn/badges.ts` |
+| Lifestyle, hadith, prayer guide | Habit of the day, saved hadith, topics marked as learnt | `lifestyle/daily.ts` |
+| Search, backup | Recent searches, date of the last backup | |
+
+A phone allows a limited number of planned notifications, so the planner keeps the nearest 60 on iOS and 200 on Android. The jamaat times are typed in by the user, never guessed.
+
+The daily worship card on Home is in `src/features/amal`. Each of its six parts has a target set by the user. The tasbih, the one-by-one dua pages and the Quran plan add to the counts. A day that was completed stays completed when a target changes later.
+
 ## Religious content
 
 Do not edit the files in `src/content/quran`, `duas.json` or `hadith.json` by hand. `scripts/build-content.mjs` generates them, and it stops if the Tanzil and quran.com texts differ in any verse. `scripts/build-transliteration.mjs` generates `transliteration.json`, the pronunciation in Latin letters, from quran.com.
@@ -105,6 +133,14 @@ Confirm the terms for the translations, tafsir, recitations and dua collection b
 The colours of the blue theme are in `src/theme/tokens.ts`. A page (light, dark, modern light, modern dark, a warm reading page, or "system") goes together with a colour theme: blue, teal, light, purple or black. `src/theme/brands.ts` makes teal, purple and black from the blue at the same lightness, and light has its own pale panels. Light and black bring their own page. Components take these colours from `useTheme()`, never from a fixed value. `tests/theme.test.ts` checks that text stays readable in every combination.
 
 The Quran reader has a full-screen reading mode in `src/features/quran/components/ReadingMode.tsx`. It joins the verses of each mushaf page, keeps the screen on, and has its own page colour.
+
+## Forbidden times on Home
+
+While one of the three times lasts, the top of Home uses `forbiddenBrand` from `src/theme/brands.ts`, which is the same dark red in every colour theme, and `ForbiddenToast` comes up once. It comes up again when the app is reopened during that time. Before sunset it says that only today's Asr may be prayed. The other two show the minutes left.
+
+## Logo
+
+`assets/logo/original.png` is the supplied picture. The files beside it are the same logo in the colours of each theme, shown by `src/components/common/Logo.tsx`. The icons in `assets` are made from it without its border, because phones cut icons to their own shape. The one-colour versions are for Android's themed icons and for notifications.
 
 ## Data
 

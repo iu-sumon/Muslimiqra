@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n';
 import { useAppSelector } from '@/store/hooks';
 import { fonts, spacing, useTheme } from '@/theme';
 
+import { SunQibla } from '../components/SunQibla';
 import { useHeading } from '../useHeading';
 import { angleDelta, distanceToKaabaKm, qiblaBearing } from '../utils';
 
@@ -85,6 +86,7 @@ export function QiblaScreen() {
         <ListRow icon={Kaaba} title={t('qibla.distance')} value={t('qibla.km', { n: i18n.decimal(distanceToKaabaKm(location.lat, location.lng)) })} />
         <ListRow icon={Pin} title={t('prayer.location')} value={i18n.pick(location)} onPress={() => router.push('/settings/location')} last />
       </Card>
+      <SunQibla />
     </Screen>
   );
 }

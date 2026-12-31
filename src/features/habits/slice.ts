@@ -19,6 +19,8 @@ export interface Habit {
   /** Times a day. */
   target: number;
   since: DateKey;
+  /** Minutes after midnight for its reminder. Null for none. */
+  remindAt: number | null;
 }
 
 export interface HabitsState {
@@ -38,15 +40,19 @@ const slice = createSlice({
     addPreset(state, { payload: { preset, today } }: PayloadAction<{ preset: PresetId; today: DateKey }>) {
       if (state.list.length >= MAX_HABITS || state.list.some((h) => h.preset === preset)) return;
       const { icon, target, days } = PRESETS[preset];
-      state.list.push({ id: preset, preset, title: '', icon, target, days: [...days], since: today });
+      state.list.push({ id: preset, preset, title: '', icon, target, days: [...days], since: today, remindAt: null });
     },
     addHabit(state, { payload }: PayloadAction<Details & { id: string; today: DateKey }>) {
       const { today, ...details } = payload;
-      if (state.list.length < MAX_HABITS) state.list.push({ ...details, preset: null, since: today });
+      if (state.list.length < MAX_HABITS) state.list.push({ ...details, preset: null, since: today, remindAt: null });
     },
     changeHabit(state, { payload: { id, ...details } }: PayloadAction<Details & { id: string }>) {
       const habit = state.list.find((h) => h.id === id);
       if (habit) Object.assign(habit, details);
+    },
+    setHabitReminder(state, { payload: { id, at } }: PayloadAction<{ id: string; at: number | null }>) {
+      const habit = state.list.find((h) => h.id === id);
+      if (habit) habit.remindAt = at;
     },
     removeHabit(state, { payload }: PayloadAction<string>) {
       state.list = state.list.filter((h) => h.id !== payload);
@@ -64,5 +70,5 @@ const slice = createSlice({
   },
 });
 
-export const { addPreset, addHabit, changeHabit, removeHabit, setDone } = slice.actions;
+export const { addPreset, addHabit, changeHabit, setHabitReminder, removeHabit, setDone } = slice.actions;
 export default slice.reducer;

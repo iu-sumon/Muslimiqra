@@ -12,6 +12,9 @@ import { radius, spacing, useTheme } from '@/theme';
 import { addDays, parseDateKey, toEpochDay, weekdayOf, type DateKey } from '@/utils/date';
 import { fromHijri, hijriMonthLength, shiftHijriMonth, toHijri } from '@/utils/hijri';
 
+import { ConvertDate } from '../components/ConvertDate';
+import { OwnDays } from '../components/OwnDays';
+import { nextOccurrence } from '../utils/ownDays';
 import { eventsOn, upcomingEvents } from '../utils/events';
 
 export function CalendarScreen() {
@@ -32,6 +35,16 @@ export function CalendarScreen() {
     const length = hijriMonthLength(view.year, view.month);
     return { days: Array.from({ length }, (_, i) => addDays(start, i)), blanks: weekdayOf(start) };
   }, [view, offset]);
+  const ownDays = useAppSelector((s) => s.calendar.days);
+  // The own days that fall in the month on screen.
+  const own = useMemo(() => {
+    const found = new Map<DateKey, string[]>();
+    for (const x of ownDays) {
+      const on = days[0] ? nextOccurrence(x, days[0], offset) : null;
+      if (on && on <= (days[days.length - 1] ?? '')) found.set(on, [...(found.get(on) ?? []), x.title]);
+    }
+    return found;
+  }, [ownDays, days, offset]);
   const events = useMemo(() => upcomingEvents(today, offset), [today, offset]);
 
   const first = parseDateKey(days[0] ?? today);
@@ -40,7 +53,7 @@ export function CalendarScreen() {
     first.month === last.month
       ? `${i18n.monthName(first.month)} ${num(first.year)}`
       : `${i18n.monthName(first.month)} – ${i18n.monthName(last.month)} ${num(last.year)}`;
-  const selectedEvents = eventsOn(selected, offset);
+  const selectedEvents = [...eventsOn(selected, offset).map((e) => t(`events.${e}`)), ...(own.get(selected) ?? [])];
 
   const show = (date: DateKey) => {
     const { year, month } = toHijri(date, offset);
@@ -76,7 +89,7 @@ export function CalendarScreen() {
             const isToday = day === today;
             const isSelected = day === selected;
             const marks = eventsOn(day, offset);
-            const names = marks.map((e) => t(`events.${e}`)).join(', ');
+            const names = [...marks.map((e) => t(`events.${e}`)), ...(own.get(day) ?? [])].join(', ');
             return (
               <Pressable
                 key={day}
@@ -92,7 +105,7 @@ export function CalendarScreen() {
                 <AppText maxFontSizeMultiplier={1.1} style={[styles.gregorian, { color: isToday ? colors.onAccent : colors.textSecondary }]}>
                   {num(parseDateKey(day).day)}
                 </AppText>
-                <View style={[styles.dot, marks.length > 0 && { backgroundColor: isToday ? colors.onAccent : colors.accentText }]} />
+                <View style={[styles.dot, names !== '' && { backgroundColor: isToday ? colors.onAccent : colors.accentText }]} />
               </Pressable>
             );
           })}
@@ -105,9 +118,11 @@ export function CalendarScreen() {
           {i18n.weekday(selected)}, {i18n.date(selected)}
         </AppText>
         <AppText color={selectedEvents.length ? 'accentText' : 'textSecondary'} style={styles.events}>
-          {selectedEvents.length ? selectedEvents.map((e) => t(`events.${e}`)).join(', ') : t('calendar.noEvents')}
+          {selectedEvents.length ? selectedEvents.join(', ') : t('calendar.noEvents')}
         </AppText>
       </Card>
+
+      <ConvertDate />
 
       <SectionHeader title={t('calendar.events')} />
       <Card style={styles.list}>
@@ -125,6 +140,8 @@ export function CalendarScreen() {
           );
         })}
       </Card>
+
+      <OwnDays day={selected} onShow={show} />
 
       <Card style={styles.list}>
         <ListRow
@@ -156,7 +173,8 @@ const styles = StyleSheet.create({
   card: { paddingHorizontal: spacing.sm },
   month: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, alignItems: 'center' },
+  // Slightly under a seventh. Android rounds an exact seventh up, and the seventh day then wraps.
+  cell: { width: '14.28%', alignItems: 'center' },
   dayCell: { minHeight: 58, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent' },
   gregorian: { fontSize: 12, lineHeight: 16 },
   dot: { width: 5, height: 5, borderRadius: 3 },

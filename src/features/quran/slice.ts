@@ -29,6 +29,8 @@ export interface QuranState {
   bookmarks: ReadingPosition[];
   lastRead: ReadingPosition | null;
   history: ReadingPosition[];
+  /** The reader's own notes, by verse such as `2:255`. */
+  notes: Record<string, string>;
   prefs: QuranPrefs;
 }
 
@@ -36,6 +38,7 @@ export const quranInitial: QuranState = {
   bookmarks: [],
   lastRead: null,
   history: [],
+  notes: {},
   prefs: {
     arabicSize: 28,
     translationSize: 16,
@@ -52,6 +55,7 @@ export const quranInitial: QuranState = {
 };
 
 const HISTORY_LIMIT = 20;
+export const NOTE_LIMIT = 1000;
 
 const slice = createSlice({
   name: 'quran',
@@ -62,6 +66,17 @@ const slice = createSlice({
       state.bookmarks = state.bookmarks.some(same)
         ? state.bookmarks.filter((b) => !same(b))
         : [payload, ...state.bookmarks];
+    },
+    /** Bookmarks the verse too, so the note can be found again. An empty note is removed. */
+    setNote(state, { payload: { note, ...at } }: PayloadAction<ReadingPosition & { note: string }>) {
+      const key = `${at.surah}:${at.ayah}`;
+      const text = note.trim().slice(0, NOTE_LIMIT);
+      if (!text) {
+        delete state.notes[key];
+        return;
+      }
+      state.notes[key] = text;
+      if (!state.bookmarks.some((b) => b.surah === at.surah && b.ayah === at.ayah)) state.bookmarks.unshift(at);
     },
     recordReading(state, { payload }: PayloadAction<ReadingPosition>) {
       state.lastRead = payload;
@@ -76,5 +91,5 @@ const slice = createSlice({
   },
 });
 
-export const { toggleBookmark, recordReading, clearHistory, updateQuranPrefs } = slice.actions;
+export const { toggleBookmark, setNote, recordReading, clearHistory, updateQuranPrefs } = slice.actions;
 export default slice.reducer;

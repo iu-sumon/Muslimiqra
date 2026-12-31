@@ -12,7 +12,18 @@ export interface HijriDate {
 const starts: number[] = [table.epochDay];
 for (const length of table.lengths) starts.push((starts[starts.length - 1] ?? 0) + length);
 
+/** The first and last days the table covers. Outside them no Hijri date can be given. */
+export const HIJRI_FIRST = fromEpochDay(table.epochDay + 2);
+export const HIJRI_LAST = fromEpochDay((starts[starts.length - 1] ?? 0) - 3);
+export const HIJRI_YEARS = { first: table.firstYear, last: table.firstYear + Math.floor(table.lengths.length / 12) - 1 };
+
 const clampIndex = (i: number) => Math.min(Math.max(i, 0), table.lengths.length - 1);
+
+/** The same Hijri day in a later year. The 30th becomes the 29th in a short month. */
+export function addHijriYears(key: DateKey, years: number, offset = 0): DateKey {
+  const { year, month, day } = toHijri(key, offset);
+  return fromHijri({ year: year + years, month, day: Math.min(day, hijriMonthLength(year + years, month)) }, offset);
+}
 
 /**
  * `offset` is the local moon-sighting difference in days. Bangladesh is usually

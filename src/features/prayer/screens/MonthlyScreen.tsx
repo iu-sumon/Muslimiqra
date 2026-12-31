@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, IconButton, MAX_WIDTH, Screen } from '@/components/common';
@@ -8,8 +8,9 @@ import { useI18n } from '@/i18n';
 import { shareText } from '@/services/share';
 import { useAppSelector } from '@/store/hooks';
 import { spacing, useTheme } from '@/theme';
-import { daysInMonth, makeDateKey, parseDateKey } from '@/utils/date';
+import { daysInMonth, makeDateKey, parseDateKey, type DateKey } from '@/utils/date';
 
+import { DayTimesSheet } from '../components/DayTimesSheet';
 import { useToday } from '../hooks';
 import { TIME_NAMES } from '../types';
 import { getDayTimes } from '../utils/times';
@@ -22,6 +23,8 @@ export function MonthlyScreen() {
   const today = useToday();
   const { location, calculation } = useAppSelector((s) => s.prayer);
   const [{ year, month }, setMonth] = useState(() => parseDateKey(today));
+
+  const [open, setOpen] = useState<DateKey | null>(null);
 
   const move = (by: number) =>
     setMonth(({ year: y, month: m }) => {
@@ -61,11 +64,14 @@ export function MonthlyScreen() {
             </AppText>
           ))}
         </View>
+        <AppText variant="caption" color="textSecondary" align="center" style={styles.hint}>
+          {t('track.dayHint')}
+        </AppText>
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}>
           {rows.map((r) => {
             const active = r.key === today;
             return (
-              <View key={r.key} style={[styles.row, active && { backgroundColor: colors.accent, borderRadius: 10 }]}>
+              <Pressable key={r.key} accessibilityRole="button" accessibilityLabel={`${i18n.date(r.key)}, ${t('track.dayTimes')}`} onPress={() => setOpen(r.key)} style={[styles.row, active && { backgroundColor: colors.accent, borderRadius: 10 }]}>
                 <AppText variant="label" align="center" maxFontSizeMultiplier={1.1} style={[styles.dayCell, { color: active ? colors.onAccent : colors.accentText }]}>
                   {r.day}
                 </AppText>
@@ -74,11 +80,12 @@ export function MonthlyScreen() {
                     {time}
                   </AppText>
                 ))}
-              </View>
+              </Pressable>
             );
           })}
         </ScrollView>
       </View>
+      <DayTimesSheet day={open} onClose={() => setOpen(null)} />
     </Screen>
   );
 }
@@ -88,6 +95,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: spacing.md },
   month: { flexDirection: 'row', alignItems: 'center', paddingBottom: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
+  hint: { paddingVertical: spacing.xs },
   headRow: { borderBottomWidth: 1 },
   dayCell: { width: 34 },
   head: { flex: 1, fontSize: 12 },

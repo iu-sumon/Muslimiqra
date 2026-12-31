@@ -12,6 +12,8 @@ import type { DateKey } from '@/utils/date';
 import { removeHabit, setDone, type Habit } from '../slice';
 import { countOn, habitStats, isDone, isDue } from '../stats';
 
+import { HabitReminder } from './HabitReminder';
+
 const WEEKS = 5;
 const CONFIRM_MS = 3000;
 
@@ -106,6 +108,7 @@ export function HabitDetails({ habit, day, today, onEdit, onClose }: { habit: Ha
           </AppText>
         ) : null}
       </View>
+      <HabitReminder habit={habit} />
       <View style={styles.line}>
         <PrimaryButton kind="soft" icon={Pencil} label={t('habits.edit')} onPress={onEdit} style={styles.flex} />
         <PrimaryButton

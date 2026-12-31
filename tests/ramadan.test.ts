@@ -1,9 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('react-native', () => ({ Platform: { OS: 'android' }, AppState: { addEventListener: () => ({ remove: () => undefined }) } }));
-vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'bn' }], getCalendars: () => [{}] }));
-
 import { planNotifications, SUHOOR_LEAD } from '@/features/notifications/planner';
 import { updateNotifications } from '@/features/notifications/slice';
 import { getDayTimes } from '@/features/prayer/utils/times';
@@ -13,6 +10,9 @@ import { rootReducer } from '@/store/rootReducer';
 import { parseSlice } from '@/store/schema';
 import { addDays } from '@/utils/date';
 import { toHijri } from '@/utils/hijri';
+
+vi.mock('react-native', () => ({ Platform: { OS: 'android' }, AppState: { addEventListener: () => ({ remove: () => undefined }) } }));
+vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'bn' }], getCalendars: () => [{}] }));
 
 const make = () => configureStore({ reducer: rootReducer });
 

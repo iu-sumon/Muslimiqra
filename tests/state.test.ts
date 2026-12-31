@@ -179,7 +179,7 @@ describe('notification plan', () => {
     const s = make();
     s.dispatch(updateNotifications({ enabled: true }));
     s.dispatch(updateSettings({ language: 'bn' }));
-    const reminders = { morning: false, evening: false, quran: false, dua: false, fasting: false, suhoor: false, events: false };
+    const reminders = { morning: false, evening: false, quran: false, dua: false, fasting: false, suhoor: false, events: false, tahajjud: false, days: false };
     s.dispatch(updateNotifications({ reminders }));
     // From Monday morning on, so Friday's Dhuhr is among them.
     const plan = planNotifications(s.getState(), now);
@@ -200,7 +200,7 @@ describe('notification plan', () => {
       updateNotifications({
         enabled: true,
         prayers: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false },
-        reminders: { morning: false, evening: false, quran: true, dua: false, fasting: false, suhoor: false, events: false },
+        reminders: { morning: false, evening: false, quran: true, dua: false, fasting: false, suhoor: false, events: false, tahajjud: false, days: false },
         quranAt: 21 * 60,
       }),
     );

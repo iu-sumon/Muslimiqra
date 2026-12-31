@@ -7,6 +7,7 @@ import { useI18n, type TranslationKey } from '@/i18n';
 import { useAppSelector } from '@/store/hooks';
 import { palette, radius, spacing, ThemeOverride, useTheme } from '@/theme';
 
+import { Tahajjud } from '../components/Tahajjud';
 import { getSpecialTimes, isWithin, type SpecialTimes, type Window } from '../windows';
 
 export function SpecialTimesScreen() {
@@ -23,6 +24,8 @@ export function SpecialTimesScreen() {
           <Night times={times} now={now} />
         </ThemeOverride>
       </LinearGradient>
+
+      <Tahajjud lastThird={times.lastThird} />
 
       <SectionHeader title={t('special.good')} />
       <Card style={styles.list}>

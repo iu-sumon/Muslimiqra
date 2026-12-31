@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { OWN_PAGE, type ColorTheme } from '@/theme/brands';
+import type { DateKey } from '@/utils/date';
 
 export type Language = 'bn' | 'en';
 export const THEME_MODES = ['system', 'light', 'dark', 'modernLight', 'modernDark', 'paper'] as const;
@@ -22,6 +23,9 @@ export interface SettingsState {
   hijriOffset: number;
   homeOrder: HomeSection[];
   homeHidden: HomeSection[];
+  /** The latest words looked for in "Search everything". */
+  searches: string[];
+  lastBackup: DateKey | null;
 }
 
 export const settingsInitial: SettingsState = {
@@ -35,7 +39,11 @@ export const settingsInitial: SettingsState = {
   hijriOffset: -1,
   homeOrder: [...HOME_SECTIONS],
   homeHidden: ['recent'],
+  searches: [],
+  lastBackup: null,
 };
+
+export const MAX_SEARCHES = 6;
 
 const slice = createSlice({
   name: 'settings',
@@ -46,6 +54,11 @@ const slice = createSlice({
     choosePage(state, { payload }: PayloadAction<ThemeMode>) {
       state.themeMode = payload;
       if (OWN_PAGE[state.colorTheme]) state.colorTheme = 'blue';
+    },
+    addSearch(state, { payload }: PayloadAction<string>) {
+      // A longer version of the last search replaces it.
+      const others = state.searches.filter((x) => x !== payload && !payload.startsWith(x));
+      state.searches = [payload, ...others].slice(0, MAX_SEARCHES);
     },
     toggleHomeSection(state, { payload }: PayloadAction<HomeSection>) {
       state.homeHidden = state.homeHidden.includes(payload)
@@ -62,5 +75,5 @@ const slice = createSlice({
   },
 });
 
-export const { updateSettings, choosePage, toggleHomeSection, moveHomeSectionUp } = slice.actions;
+export const { updateSettings, addSearch, choosePage, toggleHomeSection, moveHomeSectionUp } = slice.actions;
 export default slice.reducer;

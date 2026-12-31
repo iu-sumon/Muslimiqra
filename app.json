@@ -3,7 +3,7 @@
     "name": "Muslimiqra",
     "slug": "day-of-muslims",
     "scheme": "dayofmuslims",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,9 +14,10 @@
     },
     "android": {
       "package": "com.muslimiqra.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
-        "backgroundColor": "#1B3796",
+        "backgroundColor": "#012A2B",
+        "backgroundImage": "./assets/android-icon-background.png",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -40,7 +41,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#1B3796",
+          "backgroundColor": "#012A2B",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
@@ -54,7 +55,7 @@
       [
         "expo-notifications",
         {
-          "color": "#2147C7",
+          "color": "#02786F",
           "icon": "./assets/notification-icon.png"
         }
       ],

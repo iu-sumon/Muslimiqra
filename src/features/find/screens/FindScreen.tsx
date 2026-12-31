@@ -4,22 +4,27 @@ import { router } from 'expo-router';
 
 import { DuaCard } from '@/components/cards/DuaCard';
 import { AppText, ArabicText, BottomSheet, Card, ChipRow, EmptyState, ListRow, Screen, SectionHeader } from '@/components/common';
-import { Hands, Scroll, Search } from '@/components/common/icons';
+import { Hands, History, Scroll, Search } from '@/components/common/icons';
 import { SearchField } from '@/components/forms/SearchField';
 import { getSurahMeta, getVerse, type Hadith } from '@/content';
 import { searchDuas, type DuaEntry } from '@/features/dua/data';
 import { searchQuran } from '@/features/quran/search';
+import { addSearch, updateSettings } from '@/features/settings/slice';
 import { useI18n } from '@/i18n';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { spacing } from '@/theme';
 
 import { findHadiths, findPages } from '../search';
 
 const DEBOUNCE = 300;
 const SHOWN = 5;
+const REMEMBER = 1500;
 
 export function FindScreen() {
   const i18n = useI18n();
   const { t, num } = i18n;
+  const dispatch = useAppDispatch();
+  const searches = useAppSelector((s) => s.settings.searches);
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<{ dua: DuaEntry } | { hadith: Hadith } | null>(null);
@@ -41,6 +46,12 @@ export function FindScreen() {
   }, [query]);
   const { pages, quran, surahs, duas, hadiths } = found;
   const nothing = !!query && !quran.jump && !(pages.length + surahs.length + quran.total + duas.length + hadiths.length);
+  // Kept once the person stops to look at the results.
+  useEffect(() => {
+    if (query.length < 2 || nothing) return;
+    const timer = setTimeout(() => dispatch(addSearch(query.slice(0, 80))), REMEMBER);
+    return () => clearTimeout(timer);
+  }, [query, nothing, dispatch]);
   const examples = t('find.examples').split('|').map((value) => ({ value, label: value }));
 
   return (
@@ -49,6 +60,16 @@ export function FindScreen() {
       {query ? null : (
         <>
           <ChipRow label={t('find.try')} options={examples} value="" onChange={setText} />
+          {searches.length ? (
+            <View style={styles.group}>
+              <SectionHeader title={t('track.recentSearches')} action={t('track.clearSearches')} onAction={() => dispatch(updateSettings({ searches: [] }))} />
+              <Card style={styles.list}>
+                {searches.map((x, i) => (
+                  <ListRow key={x} icon={History} title={x} onPress={() => setText(x)} last={i === searches.length - 1} />
+                ))}
+              </Card>
+            </View>
+          ) : null}
           <EmptyState icon={Search} body={t('find.hint')} />
         </>
       )}

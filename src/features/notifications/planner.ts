@@ -1,4 +1,7 @@
+import { nextOccurrence } from '@/features/calendar/utils/ownDays';
 import { nextSunnahFast, upcomingEvents } from '@/features/calendar/utils/events';
+import { habitName } from '@/features/habits/title';
+import { isDone, isDue } from '@/features/habits/stats';
 import { PRAYERS, type PrayerName } from '@/features/prayer/types';
 import { getDayTimes } from '@/features/prayer/utils/times';
 import { getI18n } from '@/i18n';
@@ -18,9 +21,11 @@ export interface PlannedNotification {
 
 export interface PlannerState extends Pick<RootState, 'settings' | 'notifications'> {
   prayer: Pick<RootState['prayer'], 'location' | 'calculation'>;
+  habits: Pick<RootState['habits'], 'list' | 'log'>;
+  calendar: RootState['calendar'];
 }
 
-/** iOS keeps at most 64 pending notifications per app. */
+/** iOS keeps at most 64 pending notifications per app. Android allows several hundred. */
 export const MAX_PENDING = 60;
 const HORIZON_DAYS = 10;
 const MINUTE = 60_000;
@@ -28,7 +33,7 @@ const MINUTE = 60_000;
 export const SUHOOR_LEAD = 45;
 
 /** Works out the soonest notifications to hand to the system. Pure, so it can be tested. */
-export function planNotifications(state: PlannerState, now: Date): PlannedNotification[] {
+export function planNotifications(state: PlannerState, now: Date, limit = MAX_PENDING): PlannedNotification[] {
   const { notifications: n, prayer, settings } = state;
   if (!n.enabled) return [];
 
@@ -61,6 +66,11 @@ export function planNotifications(state: PlannerState, now: Date): PlannedNotifi
       const text = t('notify.suhoorText', { n: SUHOOR_LEAD, time: i18n.timeWithPeriod(times.fajr, location.tz) });
       add(at(times.fajr, -SUHOOR_LEAD), t('notify.suhoorTitle'), text, 'reminder', '/ramadan');
     }
+    if (reminders.tahajjud) {
+      const third = (times.fajr.getTime() - getDayTimes(location, calculation, addDays(day, -1)).maghrib.getTime()) / 3;
+      const time = n.tahajjudBefore ? at(times.fajr, -n.tahajjudBefore) : new Date(times.fajr.getTime() - third);
+      add(time, t('notify.tahajjudTitle'), t('notify.tahajjudText', { time: i18n.timeWithPeriod(times.fajr, location.tz) }), 'reminder', '/special-times');
+    }
     if (reminders.morning) add(at(times.fajr, 30), t('notify.morning'), t('notify.morningText'), 'reminder', '/dua/morning');
     if (reminders.evening) add(at(times.asr, 30), t('notify.evening'), t('notify.eveningText'), 'reminder', '/dua/evening');
 
@@ -69,6 +79,13 @@ export function planNotifications(state: PlannerState, now: Date): PlannedNotifi
     const midnight = at(noon, -minutesOfDay(noon, location.tz));
     if (reminders.quran) add(at(midnight, n.quranAt), t('notify.quran'), t('notify.quranText'), 'reminder', '/quran');
     if (reminders.dua) add(at(midnight, n.duaAt), t('notify.dua'), t('notify.duaText'), 'reminder', '/dua');
+
+    // Habits with the same time share one notification.
+    const due = state.habits.list.filter((h) => h.remindAt !== null && isDue(h, day) && !isDone(state.habits.log, h, day));
+    for (const minute of new Set(due.map((h) => h.remindAt ?? 0))) {
+      const names = due.filter((h) => h.remindAt === minute).map((h) => habitName(h, i18n));
+      add(at(midnight, minute), t('notify.habitTitle'), names.join(', '), 'reminder', '/habits');
+    }
 
     const tomorrow = addDays(day, 1);
     const evening = at(times.maghrib, 45);
@@ -87,7 +104,15 @@ export function planNotifications(state: PlannerState, now: Date): PlannedNotifi
       }
     }
   }
-  return planned.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_PENDING);
+  if (n.reminders.days) {
+    for (const own of state.calendar.days) {
+      const next = nextOccurrence(own, addDays(start, 1), settings.hijriOffset);
+      if (!next || next > addDays(start, HORIZON_DAYS)) continue;
+      const evening = at(getDayTimes(location, calculation, addDays(next, -1)).maghrib, 45);
+      add(evening, t('notify.eventTitle', { name: own.title }), t('notify.dayText', { date: i18n.date(next) }), 'reminder', '/calendar');
+    }
+  }
+  return planned.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, limit);
 }
 
 function minutesOfDay(date: Date, tz: string | null) {

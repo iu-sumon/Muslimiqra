@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { BAR_HEIGHT, RESTING, RISE, TINT } from '@/components/navigation/glass';
-import { brands, COLOR_THEMES, PAGES, pageColors } from '@/theme/brands';
+import { brands, COLOR_THEMES, forbiddenBrand, PAGES, pageColors, type ColorTheme } from '@/theme/brands';
 import { recolor } from '@/theme/recolor';
 import { palette } from '@/theme/tokens';
 
@@ -22,7 +22,7 @@ const mix = (over: string, under: string, alpha: number) =>
   `#${channels(over).map((c, i) => Math.round(c * alpha + (channels(under)[i] ?? 0) * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`;
 
 const BLUE = '#2147C7';
-const all = COLOR_THEMES.map((name) => [name, brands[name]] as const);
+const all = [...COLOR_THEMES.map((name) => [name, brands[name]] as const), ['forbidden', forbiddenBrand] as const];
 
 describe.each(all)('the %s theme', (name, b) => {
   const ink = b.sky.text;
@@ -67,9 +67,10 @@ describe.each(all)('the %s theme', (name, b) => {
     const steps = (list: readonly string[]) => list.slice(1).map((c, i) => contrast(c, list[i] ?? c));
     for (const ramp of [b.heat.light, b.heat.dark]) for (const step of steps(ramp)) expect(step).toBeGreaterThanOrEqual(1.2);
   });
-  it('keeps text readable on every page', () => {
+  // The red look of a forbidden time has no pages of its own.
+  it.skipIf(name === 'forbidden')('keeps text readable on every page', () => {
     for (const page of PAGES) {
-      const c = pageColors(name, page);
+      const c = pageColors(name as ColorTheme, page);
       for (const back of [c.background, c.surface, c.elevated]) {
         for (const text of ['text', 'textSecondary', 'accentText', 'danger'] as const) expect(contrast(c[text], back), `${page} ${text} on ${back}`).toBeGreaterThanOrEqual(4.5);
       }

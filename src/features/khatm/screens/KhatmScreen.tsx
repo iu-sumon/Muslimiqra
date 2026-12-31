@@ -6,6 +6,7 @@ import { ProgressCard } from '@/components/cards/ProgressCard';
 import { AppText, BottomSheet, Card, ChipRow, ListRow, PrimaryButton, Screen, SectionHeader, SegmentedControl, Stepper } from '@/components/common';
 import { Bell, Book, BookCheck, Calendar, Check, Minus, Plus, Trash } from '@/components/common/icons';
 import { getSurahMeta, quranNav, type VerseRef } from '@/content';
+import { addAmal } from '@/features/amal/slice';
 import { useToday } from '@/features/prayer/hooks';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useI18n } from '@/i18n';
@@ -13,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { radius, spacing, useTheme } from '@/theme';
 import { dateKeyOf } from '@/utils/date';
 
+import { PaceCard } from '../components/PaceCard';
 import { endAfter, getJuzPages, pageOf, pagesPerDay, pageStart, todaysShare, TOTAL_PAGES } from '../plan';
 import { readTo, setKhatmEnd, startKhatm, stopKhatm } from '../slice';
 
@@ -100,9 +102,13 @@ function Plan() {
   // The page on screen may be half read, so only the pages before it are offered.
   const readerPage = lastRead && dateKeyOf(new Date(lastRead.at), tz) === today ? pageOf([lastRead.surah, lastRead.ayah]) - 1 : 0;
   const total = khatm.completed.length + Number(finished);
+  const moveTo = (to: number) => {
+    dispatch(readTo({ date: today, page: to }));
+    dispatch(addAmal({ date: today, id: 'quran', by: to - page }));
+  };
   const mark = (to: number) => {
     haptics.success();
-    dispatch(readTo({ date: today, page: to }));
+    moveTo(to);
   };
 
   return (
@@ -159,7 +165,7 @@ function Plan() {
               increaseLabel={`${t('khatm.lastPage')}: ${t('common.increase')}`}
               canDecrease={page > 0}
               canIncrease={page < TOTAL_PAGES}
-              onChange={(by) => dispatch(readTo({ date: today, page: page + by }))}
+              onChange={(by) => moveTo(page + by)}
             />
           }
         />
@@ -173,6 +179,8 @@ function Plan() {
           onPress={() => (confirming ? dispatch(stopKhatm()) : setConfirming(true))}
         />
       </Card>
+
+      {finished ? null : <PaceCard />}
 
       <SectionHeader title={t('quran.juz')} />
       <Card style={styles.grid}>

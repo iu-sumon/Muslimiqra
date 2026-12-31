@@ -1,7 +1,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { AppText, Card, ListRow, Screen, SectionHeader } from '@/components/common';
+import { AppText, Card, ListRow, Logo, Screen, SectionHeader } from '@/components/common';
 import { Book, Clock, Hands, Offline, Pin, Scroll, Star, Shield, Words } from '@/components/common/icons';
 import { useI18n } from '@/i18n';
 import { spacing, useTheme } from '@/theme';
@@ -24,8 +24,15 @@ export function AboutScreen() {
   const { colors } = useTheme();
   return (
     <Screen title={t('settings.about')} subtitle={t('about.version', { n: Constants.expoConfig?.version ?? '' })}>
-      <AppText variant="h1">{t('common.appName')}</AppText>
-      <AppText color="textSecondary">{t('about.body')}</AppText>
+      <View style={styles.app}>
+        <Logo size={112} />
+        <AppText variant="h1" align="center">
+          {t('common.appName')}
+        </AppText>
+        <AppText color="textSecondary" align="center">
+          {t('about.body')}
+        </AppText>
+      </View>
       <SectionHeader title={t('about.developer')} />
       <Card style={styles.developer}>
         {/* The name beside it says who this is. */}
@@ -57,6 +64,7 @@ export function AboutScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  app: { alignItems: 'center', gap: spacing.sm },
   list: { paddingVertical: spacing.xs },
   developer: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   photo: { width: 84, height: 84, borderRadius: 42, borderWidth: 2 },

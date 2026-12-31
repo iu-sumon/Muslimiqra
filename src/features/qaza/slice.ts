@@ -16,14 +16,17 @@ export interface QazaState {
   remaining: Record<QazaId, number>;
   completed: Record<QazaId, number>;
   history: QazaEntry[];
+  /** Qaza of each prayer a day, for working out when all are done. */
+  perDay: number;
 }
 
 const zero = (): Record<QazaId, number> => ({ fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0, fast: 0 });
 
-export const qazaInitial: QazaState = { remaining: zero(), completed: zero(), history: [] };
+export const qazaInitial: QazaState = { remaining: zero(), completed: zero(), history: [], perDay: 1 };
 
 const HISTORY_LIMIT = 200;
 const MAX = 99_999;
+export const MAX_PER_DAY = 20;
 
 const slice = createSlice({
   name: 'qaza',
@@ -34,6 +37,16 @@ const slice = createSlice({
     },
     setQaza(state, { payload }: PayloadAction<{ id: QazaId; value: number }>) {
       state.remaining[payload.id] = Math.min(MAX, Math.max(0, Math.floor(payload.value)));
+    },
+    /** Adds an estimated number of days to each of the five prayers. */
+    addQazaDays(state, { payload: { days, witr } }: PayloadAction<{ days: number; witr: boolean }>) {
+      for (const id of QAZA_IDS) {
+        if (id === 'fast' || (id === 'witr' && !witr)) continue;
+        state.remaining[id] = Math.min(MAX, state.remaining[id] + days);
+      }
+    },
+    setQazaPerDay(state, { payload }: PayloadAction<number>) {
+      state.perDay = Math.min(MAX_PER_DAY, Math.max(1, payload));
     },
     completeQaza(state, { payload }: PayloadAction<{ id: QazaId; date: DateKey }>) {
       if (state.remaining[payload.id] === 0) return;
@@ -60,5 +73,5 @@ const slice = createSlice({
     }),
 });
 
-export const { adjustQaza, setQaza, completeQaza, undoQaza } = slice.actions;
+export const { adjustQaza, setQaza, completeQaza, undoQaza, addQazaDays, setQazaPerDay } = slice.actions;
 export default slice.reducer;

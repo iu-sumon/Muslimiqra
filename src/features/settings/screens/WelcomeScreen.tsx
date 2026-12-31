@@ -3,9 +3,8 @@ import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-nati
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 
-import { AppText, Checkbox, IconButton, MAX_WIDTH, PrimaryButton, SegmentedControl } from '@/components/common';
+import { AppText, Checkbox, IconButton, Logo, MAX_WIDTH, PrimaryButton, SegmentedControl } from '@/components/common';
 import { ChevronLeft } from '@/components/common/icons';
 import { ClockSwitcher, LANGUAGES } from '@/components/forms/switchers';
 import { CityPicker } from '@/features/prayer/components/CityPicker';
@@ -15,7 +14,7 @@ import { updateCalculation } from '@/features/prayer/slice';
 import { TIME_NAMES, type AsrRule } from '@/features/prayer/types';
 import { useI18n } from '@/i18n';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { palette, radius, spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 import { updateSettings } from '../slice';
 
@@ -79,7 +78,7 @@ function LanguageStep() {
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.grow}>
       <Sky style={[styles.intro, { paddingTop: insets.top + spacing.huge }]}>
-        <Mark />
+        <Logo size={148} />
         <IntroText />
       </Sky>
       <View style={styles.column}>
@@ -127,19 +126,6 @@ function IntroText() {
         {t('about.body')}
       </AppText>
     </View>
-  );
-}
-
-/** The app mark: the day's arc over a crescent. */
-function Mark() {
-  const ink = useTheme().colors.text;
-  return (
-    <Svg width={168} height={112} viewBox="0 0 168 112">
-      <Path d="M 12 92 A 72 72 0 0 1 156 92" stroke={ink} strokeOpacity={0.3} strokeWidth={6} strokeLinecap="round" fill="none" />
-      <Path d="M 12 92 A 72 72 0 0 1 120 29.65" stroke={ink} strokeWidth={6} strokeLinecap="round" fill="none" />
-      <Circle cx={120} cy={29.65} r={11} fill={palette.gold} />
-      <Path d="M 98 98 A 27 27 0 1 1 92.6 51.2 A 22 22 0 1 0 98 98 Z" fill={ink} />
-    </Svg>
   );
 }
 

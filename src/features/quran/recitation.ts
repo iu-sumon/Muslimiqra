@@ -12,6 +12,10 @@ export interface RecitationState {
   playing: boolean;
   loading: boolean;
   repeat: boolean;
+  /** The verses being repeated together, or null. */
+  range: { from: number; to: number } | null;
+  /** When the sleep timer stops the recitation. */
+  sleepAt: number | null;
   failed: boolean;
 }
 
@@ -20,8 +24,10 @@ const LOAD_TIMEOUT_MS = 15_000;
 let state: RecitationState | null = null;
 let playlist: AudioPlaylist | null = null;
 let firstAyah = 1;
+let lastAyah = 1;
 let reciter = 0;
 let loadTimer: ReturnType<typeof setTimeout> | undefined;
+let sleepTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
 function update(next: RecitationState | null) {
@@ -49,8 +55,13 @@ function release() {
 
 function onStatus(source: AudioPlaylist, status: AudioPlaylistStatus) {
   if (source !== playlist || !state) return;
+  // Phones slow timers down while the screen is off, but the player keeps reporting.
+  if (state.sleepAt && Date.now() >= state.sleepAt) {
+    stop();
+    return;
+  }
   const lastTrack = status.currentIndex >= status.trackCount - 1;
-  if (status.didJustFinish && lastTrack && !state.repeat) {
+  if (status.didJustFinish && lastTrack && !state.repeat && !state.range) {
     stop();
     return;
   }
@@ -67,16 +78,29 @@ function onStatus(source: AudioPlaylist, status: AudioPlaylistStatus) {
 
 /** Plays from a verse to the end of its surah. The system moves between verses, so it works with the screen off. */
 export function playFrom(surah: number, ayah: number, reciterId: number, repeat = false) {
+  start(surah, ayah, reciterId, repeat, null);
+}
+
+/** Recites a few verses over and over, which helps with memorising. */
+export function repeatRange(surah: number, from: number, to: number, reciterId: number) {
+  start(surah, from, reciterId, false, { from, to });
+}
+
+function start(surah: number, ayah: number, reciterId: number, repeat: boolean, range: RecitationState['range']) {
+  const sleepAt = state?.sleepAt ?? null;
   takeOver(stop);
-  stop();
+  release();
+  // Each start gets the full time to load.
+  clearTimeout(loadTimer);
+  state = null;
   reciter = reciterId;
   firstAyah = ayah;
-  const count = getSurahMeta(surah).count;
-  update({ surah, ayah, playing: true, loading: true, repeat, failed: false });
+  lastAyah = range?.to ?? getSurahMeta(surah).count;
+  update({ surah, ayah, playing: true, loading: true, repeat, range, sleepAt, failed: false });
   void setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => undefined);
   const next = createAudioPlaylist({
-    sources: Array.from({ length: count - ayah + 1 }, (_, i) => ({ uri: verseAudioUrl(reciterId, surah, ayah + i) })),
-    loop: repeat ? 'single' : 'none',
+    sources: Array.from({ length: lastAyah - ayah + 1 }, (_, i) => ({ uri: verseAudioUrl(reciterId, surah, ayah + i) })),
+    loop: loopMode(repeat, range),
     updateInterval: 400,
   });
   playlist = next;
@@ -84,9 +108,19 @@ export function playFrom(surah: number, ayah: number, reciterId: number, repeat 
   next.play();
 }
 
+const loopMode = (repeat: boolean, range: RecitationState['range']) => (repeat ? 'single' : range ? 'all' : 'none');
+
+/** Stops the recitation after some minutes. Null turns the timer off. */
+export function sleepAfter(minutes: number | null) {
+  if (!state) return;
+  clearTimeout(sleepTimer);
+  if (minutes !== null) sleepTimer = setTimeout(stop, minutes * 60_000);
+  update({ ...state, sleepAt: minutes === null ? null : Date.now() + minutes * 60_000 });
+}
+
 export function togglePlay() {
   if (!state) return;
-  if (!playlist) playFrom(state.surah, state.ayah, reciter, state.repeat);
+  if (!playlist) start(state.surah, state.range?.from ?? state.ayah, reciter, state.repeat, state.range);
   else if (state.playing) playlist.pause();
   else playlist.play();
 }
@@ -101,20 +135,21 @@ export function toggleIfReciting(surah: number, ayah: number) {
 export function skip(by: 1 | -1) {
   if (!state) return;
   const target = state.ayah + by;
-  if (target < 1 || target > getSurahMeta(state.surah).count) return;
-  if (!playlist || target < firstAyah) playFrom(state.surah, target, reciter, state.repeat);
+  if (target < (state.range?.from ?? 1) || target > lastAyah) return;
+  if (!playlist || target < firstAyah) start(state.surah, state.range?.from ?? target, reciter, state.repeat, state.range);
   else playlist.skipTo(target - firstAyah);
 }
 
 export function toggleRepeat() {
   if (!state) return;
   const repeat = !state.repeat;
-  if (playlist) playlist.loop = repeat ? 'single' : 'none';
+  if (playlist) playlist.loop = loopMode(repeat, state.range);
   update({ ...state, repeat });
 }
 
 export function stop() {
   release();
+  clearTimeout(sleepTimer);
   update(null);
 }
 

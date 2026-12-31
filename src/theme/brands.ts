@@ -157,6 +157,19 @@ const light: Brand = {
   },
 };
 
+/** Home while prayer is forbidden: the same in every colour theme, dark red with white writing. */
+export const forbiddenBrand: Brand = {
+  ...blue,
+  sky: { ...skyColors, onAccent: '#7A1A1D' },
+  hero: ['#4A0D11', '#6A1519', '#8A2424'],
+  shade: '#2B0608',
+  gilt,
+  glow: gilt,
+  pill: 'rgba(43,6,8,0.45)',
+  panel: ['#64161A', '#3F0B0E'],
+  tile: ['#8C2A2B', '#6D1B1E'],
+};
+
 // The steps of the chart have to stay even, so their lightness is left alone.
 const recolored = (recipe: Recipe): Brand => ({ ...mapAll({ ...blue, skies: ONE_COLOR }, recipe), heat: mapAll(blue.heat, { turn: recipe.turn, grey: recipe.grey }) });
 const RECIPES = { teal: { turn: -84, depth: 0.88 }, purple: { turn: 34 }, black: { turn: 0, grey: true, depth: 0.55, lift: 0.94 } } satisfies Partial<Record<ColorTheme, Recipe>>;

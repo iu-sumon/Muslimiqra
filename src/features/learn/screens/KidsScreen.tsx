@@ -9,6 +9,7 @@ import { useI18n, type TranslationKey } from '@/i18n';
 import { useAppSelector } from '@/store/hooks';
 import { palette, radius, spacing, ThemeOverride, useTheme, type SkyPeriod } from '@/theme';
 
+import { Badges } from '../components/Badges';
 import { LETTERS, SHORT_SURAHS } from '../data/kids';
 
 const GAMES: { href: Href; picture: string; title: TranslationKey; sky: SkyPeriod; wide?: boolean; arabic?: boolean }[] = [
@@ -57,6 +58,7 @@ export function KidsScreen() {
           </Pressable>
         ))}
       </View>
+      <Badges />
       <SectionHeader title={t('kids.surahs')} />
       <View style={styles.grid}>
         {SHORT_SURAHS.map((id) => {
@@ -69,7 +71,7 @@ export function KidsScreen() {
               onPress={() => router.push(`/quran/${id}`)}
               style={({ pressed }) => [styles.surah, { backgroundColor: colors.surface }, pressed && styles.pressed]}
             >
-              <ArabicText size={22} align="center" numberOfLines={1}>
+              <ArabicText size={20} align="center" numberOfLines={1}>
                 {surah.ar}
               </ArabicText>
               <AppText variant="label" align="center">
@@ -100,6 +102,6 @@ const styles = StyleSheet.create({
   picture: { fontSize: 44, lineHeight: 60 },
   // The Quran font leaves room for marks above, so the line is pulled in to match the other tiles.
   letter: { lineHeight: 60, alignSelf: 'flex-start', transform: [{ translateY: -14 }] },
-  surah: { flexGrow: 1, flexBasis: '29%', borderRadius: radius.lg, padding: spacing.sm, paddingBottom: spacing.md },
+  surah: { flexGrow: 1, flexBasis: '29%', borderRadius: radius.lg, paddingVertical: spacing.sm, paddingHorizontal: 2, paddingBottom: spacing.md },
   list: { paddingVertical: spacing.xs },
 });

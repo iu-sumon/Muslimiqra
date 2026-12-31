@@ -14,6 +14,8 @@ const PAGES: { href: Href; title: TranslationKey; body?: TranslationKey }[] = [
   { href: '/kalima', title: 'kalima.title', body: 'kalima.short' },
   { href: '/kids', title: 'kids.title', body: 'kids.short' },
   { href: '/learning', title: 'learning.title', body: 'learning.short' },
+  { href: '/learning/review', title: 'track.review' },
+  { href: '/names/quiz', title: 'track.namesQuiz' },
   { href: '/lifestyle', title: 'lifestyle.title', body: 'lifestyle.short' },
   { href: '/lifestyle/ingredients', title: 'lifestyle.ingredients', body: 'lifestyle.ingredientsShort' },
   { href: '/habits', title: 'habits.title', body: 'habits.short' },

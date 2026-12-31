@@ -1,5 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import type { DateKey } from '@/utils/date';
+
 export type RoundKind = 'tawaf' | 'sai';
 export const ROUNDS = 7;
 
@@ -12,9 +14,21 @@ export interface LearnState {
   /** Finished Hajj, Umrah and preparation items. */
   rites: string[];
   rounds: Record<RoundKind, number>;
+  /** Kalimas marked as memorised. */
+  kalimas: number[];
+  /** The day the person leaves for Hajj or Umrah. */
+  trip: DateKey | null;
+  packing: PackingItem[];
 }
 
-export const learnInitial: LearnState = { names: [], letters: [], stars: 0, rites: [], rounds: { tawaf: 0, sai: 0 } };
+export interface PackingItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+export const MAX_PACKING = 100;
+
+export const learnInitial: LearnState = { names: [], letters: [], stars: 0, rites: [], rounds: { tawaf: 0, sai: 0 }, kalimas: [], trip: null, packing: [] };
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
@@ -24,6 +38,22 @@ const slice = createSlice({
   reducers: {
     toggleName(state, { payload }: PayloadAction<number>) {
       state.names = toggle(state.names, payload);
+    },
+    toggleKalima(state, { payload }: PayloadAction<number>) {
+      state.kalimas = toggle(state.kalimas, payload);
+    },
+    setTrip(state, { payload }: PayloadAction<DateKey | null>) {
+      state.trip = payload;
+    },
+    addPacking(state, { payload }: PayloadAction<Omit<PackingItem, 'done'>[]>) {
+      for (const item of payload) if (state.packing.length < MAX_PACKING) state.packing.push({ ...item, done: false });
+    },
+    togglePacking(state, { payload }: PayloadAction<string>) {
+      const item = state.packing.find((x) => x.id === payload);
+      if (item) item.done = !item.done;
+    },
+    removePacking(state, { payload }: PayloadAction<string>) {
+      state.packing = state.packing.filter((x) => x.id !== payload);
     },
     toggleLetter(state, { payload }: PayloadAction<number>) {
       state.letters = toggle(state.letters, payload);
@@ -47,5 +77,5 @@ const slice = createSlice({
   },
 });
 
-export const { toggleName, toggleLetter, addStars, toggleRite, clearRites, changeRounds, resetRounds } = slice.actions;
+export const { toggleName, toggleKalima, setTrip, addPacking, togglePacking, removePacking, toggleLetter, addStars, toggleRite, clearRites, changeRounds, resetRounds } = slice.actions;
 export default slice.reducer;

@@ -3,14 +3,17 @@ import { FlatList, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, EmptyState, ErrorState, IconButton, ListRow, LoadingSkeleton, MAX_WIDTH, PrimaryButton, Screen, SegmentedControl } from '@/components/common';
-import { ArrowUp, ChevronRight, Hands, Locate, MapPinned, Pin, Reset, Shield } from '@/components/common/icons';
+import { ArrowUp, Hands, Heart, Locate, MapPinned, Pin, Reset, Shield } from '@/components/common/icons';
 import { DuaSheet } from '@/features/learn/components/DuaSheet';
 import { useI18n, type I18n } from '@/i18n';
-import { useAppSelector } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { radius as corner, spacing, useTheme } from '@/theme';
 import { dateKeyOf } from '@/utils/date';
 
 import { directionOf, directionsUrl, mapSearchUrl, sortNearby, type NearbyMosque } from '../nearby';
+import { SavedMosques } from '../components/SavedMosques';
+import { mosqueName } from '../names';
+import { toggleSaved } from '../slice';
 import { RADII, useMosques, type Radius } from '../useMosques';
 
 const open = (url: string) => void Linking.openURL(url).catch(() => undefined);
@@ -49,6 +52,7 @@ export function MosquesScreen() {
           <IconButton icon={Reset} label={t('mosque.refresh')} disabled={busy} onPress={() => void (result.place.exact ? searchNearMe(radius) : search(result.place, radius))} />
         </Card>
       ) : null}
+      <SavedMosques onDirections={(m) => open(directionsUrl(m))} />
       <SegmentedControl label={t('mosque.radius')} options={RADII.map((r) => ({ value: r, label: t('mosque.km', { n: r / 1000 }) }))} value={radius} onChange={changeRadius} />
       <PrimaryButton icon={Locate} label={t(status === 'locating' ? 'location.finding' : 'mosque.useGps')} loading={status === 'locating'} disabled={busy} onPress={() => void searchNearMe(radius)} />
       {result && !result.place.exact && result.place.lat === home.lat && result.place.lng === home.lng ? null : (
@@ -113,9 +117,11 @@ export function formatDistance({ t, num }: Pick<I18n, 't' | 'num'>, metres: numb
 }
 
 function MosqueRow({ mosque, i18n }: { mosque: NearbyMosque; i18n: I18n }) {
-  const { t, lang } = i18n;
+  const { t } = i18n;
   const { colors } = useTheme();
-  const name = (lang === 'bn' ? mosque.nameBn : mosque.nameEn) ?? mosque.name ?? t('mosque.unnamed');
+  const dispatch = useAppDispatch();
+  const saved = useAppSelector((s) => s.mosque.saved.some((m) => m.id === mosque.id));
+  const name = mosqueName(mosque, i18n);
   const where = `${formatDistance(i18n, mosque.distance)} · ${t(`mosque.${directionOf(mosque.bearing)}`)}`;
   return (
     <Pressable
@@ -141,7 +147,15 @@ function MosqueRow({ mosque, i18n }: { mosque: NearbyMosque; i18n: I18n }) {
           </AppText>
         ) : null}
       </View>
-      <ChevronRight size={20} color={colors.textSecondary} />
+      <IconButton
+        icon={Heart}
+        active={saved}
+        label={t(saved ? 'track.unsave' : 'track.save', { name })}
+        onPress={() => {
+          const { id, lat, lng, nameBn, nameEn, address, wheelchair } = mosque;
+          dispatch(toggleSaved({ id, lat, lng, name: mosque.name, nameBn, nameEn, address, wheelchair }));
+        }}
+      />
     </Pressable>
   );
 }

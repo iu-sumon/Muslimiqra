@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DuaCard } from '@/components/cards/DuaCard';
-import { EmptyState, MAX_WIDTH, Screen } from '@/components/common';
-import { Heart, Search } from '@/components/common/icons';
+import { EmptyState, MAX_WIDTH, PrimaryButton, Screen } from '@/components/common';
+import { Heart, Layers, Search } from '@/components/common/icons';
 import { useI18n } from '@/i18n';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { spacing } from '@/theme';
@@ -47,6 +47,13 @@ export function DuaListScreen() {
         keyExtractor={(d) => d.key}
         renderItem={({ item }) => <DuaCard key={item.key} dua={item} />}
         ItemSeparatorComponent={Gap}
+        ListHeaderComponent={
+          entries.length > 1 ? (
+            <View style={{ paddingBottom: spacing.md }}>
+              <PrimaryButton kind="soft" icon={Layers} label={t('track.session')} onPress={() => router.push(`/dua/session?category=${category}`)} />
+            </View>
+          ) : null
+        }
         ListEmptyComponent={<EmptyState icon={isFavorites ? Heart : Search} body={t(isFavorites ? 'dua.favoritesEmpty' : 'dua.noResults')} />}
         contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: insets.bottom + spacing.xxl, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}
       />

@@ -12,6 +12,7 @@ import { spacing } from '@/theme';
 import { toEpochDay } from '@/utils/date';
 
 import { AddPassage } from '../components/AddPassage';
+import { Forecast } from '../components/Forecast';
 import { INTERVALS } from '../slice';
 
 export function HifzScreen() {
@@ -45,6 +46,7 @@ export function HifzScreen() {
         <EmptyState icon={Brain} title={t('hifz.emptyTitle')} body={t('hifz.empty')} />
       )}
       <PrimaryButton icon={Plus} label={t('hifz.addPassage')} onPress={() => setAdding(true)} />
+      <Forecast />
       <Card style={styles.note}>
         <AppText color="textSecondary">{t('hifz.how')}</AppText>
         <AppText>{t('hifz.hadith')}</AppText>

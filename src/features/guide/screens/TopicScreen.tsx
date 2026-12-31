@@ -3,10 +3,12 @@ import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { AppText, ArabicText, Card, EmptyState, ListRow, PrimaryButton, ProgressBar, Screen, SegmentedControl } from '@/components/common';
-import { Book, ChevronRight, Hands, Search } from '@/components/common/icons';
+import { Book, Check, ChevronRight, Hands, Search } from '@/components/common/icons';
 import { getSurahText } from '@/content';
 import { DuaSheet } from '@/features/learn/components/DuaSheet';
+import { toggleTopic } from '@/features/learning/slice';
 import { useI18n } from '@/i18n';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { PostureFigure } from '../components/PostureFigure';
@@ -33,6 +35,8 @@ function TopicView({ topic }: { topic: Topic }) {
   const [mode, setMode] = useState<'all' | 'one'>('all');
   const [index, setIndex] = useState(0);
   const [dua, setDua] = useState<OpenDua | null>(null);
+  const dispatch = useAppDispatch();
+  const learnt = useAppSelector((s) => s.learning.topics.includes(topic.id));
   const step = topic.steps[index];
   const last = index === topic.steps.length - 1;
 
@@ -92,6 +96,12 @@ function TopicView({ topic }: { topic: Topic }) {
           </AppText>
         </>
       )}
+      <PrimaryButton
+        kind={learnt ? 'soft' : 'filled'}
+        icon={Check}
+        label={t(learnt ? 'track.topicLearnt' : 'track.topicMark')}
+        onPress={() => dispatch(toggleTopic(topic.id))}
+      />
       <DuaSheet duaKey={dua?.key ?? null} title={dua ? i18n.pick(dua.title) : undefined} onClose={() => setDua(null)} />
     </Screen>
   );

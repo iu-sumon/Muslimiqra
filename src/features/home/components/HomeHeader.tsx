@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { AppText, IconButton } from '@/components/common';
+import { AppText, IconButton, Logo } from '@/components/common';
 import { Bell, Moon, Pin, User } from '@/components/common/icons';
 import { useToday } from '@/features/prayer/hooks';
 import { useI18n } from '@/i18n';
@@ -9,8 +9,6 @@ import { useAppSelector } from '@/store/hooks';
 import { palette, radius, spacing, ThemeOverride, useTheme } from '@/theme';
 import { toHijri } from '@/utils/hijri';
 import { firstLetter } from '@/utils/text';
-
-import { Logo } from './Logo';
 
 /** A floating bar with the app name, then the greeting, the date and the place. It stands on the coloured panel of Home. */
 export function HomeHeader() {
@@ -39,7 +37,7 @@ function Bar({ glass }: { glass?: boolean }) {
   const remindersOff = useAppSelector((s) => !s.notifications.enabled);
   return (
     <View style={[styles.bar, glass ? { backgroundColor: colors.surface, borderColor: colors.border } : { backgroundColor: colors.raised, borderColor: 'transparent', boxShadow: '0 8px 24px rgba(10,20,40,0.16)' }]}>
-      <Logo />
+      <Logo size={46} />
       <AppText variant="h2" accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.flex}>
         {t('common.appName')}
       </AppText>

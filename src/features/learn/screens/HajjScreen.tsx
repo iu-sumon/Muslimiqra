@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { spacing, useTheme } from '@/theme';
 import { toEpochDay } from '@/utils/date';
 
+import { Trip } from '../components/Trip';
 import { DuaSheet } from '../components/DuaSheet';
 import { HAJJ, IHRAM_LIMITS, PREPARE, UMRAH, type Rite } from '../data/rites';
 import { clearRites, toggleRite } from '../slice';
@@ -61,6 +62,7 @@ export function HajjScreen() {
         </Card>
       ) : null}
 
+      {tab === 'prep' ? <Trip /> : null}
       {tab === 'prep' ? (
         <Card style={styles.list}>
           {PREPARE.map((item, i) => (

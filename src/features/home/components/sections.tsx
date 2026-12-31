@@ -2,77 +2,23 @@ import { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 
-import { ProgressCard } from '@/components/cards/ProgressCard';
-import { AppText, ArabicText, Card, Checkbox, EmptyState, IconButton, ListRow, SectionHeader, SegmentedControl } from '@/components/common';
+import { AppText, ArabicText, Card, EmptyState, IconButton, ListRow, SectionHeader, SegmentedControl } from '@/components/common';
 import { BadgeCheck, Blocks, Book, Calendar, ChevronRight, Clock, GraduationCap, Hands, History, Layers, MapPinned, Moon, PersonStanding, Salad, Scroll, Share, Sprout } from '@/components/common/icons';
 import { articles, getHadiths, getSurahMeta, getVerse } from '@/content';
 import { DAILY_VERSES } from '@/content/quranicDuas';
-import { AMAL_IDS, toggleAmal, type AmalId } from '@/features/amal/slice';
 import { sunnahFastOn, upcomingEvents } from '@/features/calendar/utils/events';
 import { getDailyDua, getEntry } from '@/features/dua/data';
 import { usePrayerMoment, useToday } from '@/features/prayer/hooks';
 import { PRAYERS } from '@/features/prayer/types';
-import { useHaptics } from '@/hooks/useHaptics';
 import { useI18n, type I18n, type TranslationKey } from '@/i18n';
 import { shareText } from '@/services/share';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useAppSelector } from '@/store/hooks';
 import { radius, spacing, useTheme } from '@/theme';
 import { addDays, toEpochDay, weekdayOf, type DateKey } from '@/utils/date';
 import { toHijri } from '@/utils/hijri';
 
 import { MenuTile } from './MainMenu';
 import { lineIcon, type MenuIcon } from './MenuIcons';
-
-const AMAL_LINKS: Record<AmalId, Href> = {
-  morning: '/dua/morning',
-  evening: '/dua/evening',
-  quran: '/quran',
-  durood: '/tasbih',
-  istighfar: '/tasbih',
-  dua: '/dua',
-};
-
-export const DailyAmal = memo(function DailyAmal() {
-  const { t } = useI18n();
-  const { colors } = useTheme();
-  const haptics = useHaptics();
-  const dispatch = useAppDispatch();
-  const today = useToday();
-  const done = useAppSelector((s) => s.amal.log[today]);
-  const count = done?.length ?? 0;
-
-  return (
-    <ProgressCard title={t('home.amal')} detail={t('home.amalDone', { done: count, total: AMAL_IDS.length })} value={count / AMAL_IDS.length}>
-      <View style={styles.amalGrid}>
-        {AMAL_IDS.map((id) => {
-          const checked = !!done?.includes(id);
-          return (
-            <View key={id} style={[styles.amal, { backgroundColor: colors.elevated }]}>
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked }}
-                accessibilityLabel={t(`amal.${id}`)}
-                hitSlop={{ left: 10, top: 12, bottom: 12, right: 4 }}
-                onPress={() => {
-                  if (checked) haptics.tap();
-                  else haptics.success();
-                  dispatch(toggleAmal({ date: today, id }));
-                }}
-              >
-                <Checkbox checked={checked} size={24} />
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => router.navigate(AMAL_LINKS[id])} style={styles.amalLabel}>
-                <AppText variant="label" color={checked ? 'textSecondary' : 'text'}>
-                  {t(`amal.${id}`)}
-                </AppText>
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
-    </ProgressCard>
-  );
-});
 
 /** What the main menu leaves out. */
 const SHORTCUTS: { href: Href; icon: MenuIcon; label: TranslationKey }[] = [
@@ -305,9 +251,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   stack: { gap: spacing.md },
   pressed: { opacity: 0.8 },
-  amalGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  amal: { flexGrow: 1, flexBasis: '46%', flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, paddingHorizontal: spacing.md },
-  amalLabel: { flex: 1, minHeight: 52, justifyContent: 'center', paddingVertical: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.lg },
   shortcuts: { gap: spacing.lg, paddingHorizontal: spacing.sm },
   shortcutsTitle: { paddingHorizontal: spacing.sm },

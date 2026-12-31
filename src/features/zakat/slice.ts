@@ -1,5 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import type { DateKey } from '@/utils/date';
+
 export const MONEY_FIELDS = ['cash', 'goods', 'shares', 'receivable', 'debts'] as const;
 export const METAL_FIELDS = ['gold', 'silver', 'goldPrice', 'silverPrice'] as const;
 export const ZAKAT_FIELDS = [...MONEY_FIELDS, ...METAL_FIELDS] as const;
@@ -15,11 +17,21 @@ export interface ZakatState {
   weights: 'tola' | 'gram';
   /** Null until something is entered; then it follows the language. */
   unit: WeightUnit | null;
+  /** The day the person's wealth first reached the nisab. The zakat year runs from it. */
+  since: DateKey | null;
+  payments: ZakatPayment[];
 }
+
+export interface ZakatPayment {
+  id: string;
+  date: DateKey;
+  amount: number;
+}
+export const MAX_PAYMENTS = 200;
 
 const blank = (): ZakatState['values'] => ({ cash: '', goods: '', shares: '', receivable: '', debts: '', gold: '', silver: '', goldPrice: '', silverPrice: '' });
 
-export const zakatInitial: ZakatState = { values: blank(), basis: 'silver', weights: 'tola', unit: null };
+export const zakatInitial: ZakatState = { values: blank(), basis: 'silver', weights: 'tola', unit: null, since: null, payments: [] };
 
 /** One bhori, also called a tola. */
 export const BHORI_GRAMS = 11.664;
@@ -51,8 +63,17 @@ const slice = createSlice({
     clearZakat(state) {
       state.values = blank();
     },
+    setZakatSince(state, { payload }: PayloadAction<DateKey | null>) {
+      state.since = payload;
+    },
+    addPayment(state, { payload }: PayloadAction<ZakatPayment>) {
+      state.payments = [payload, ...state.payments].slice(0, MAX_PAYMENTS);
+    },
+    removePayment(state, { payload }: PayloadAction<string>) {
+      state.payments = state.payments.filter((x) => x.id !== payload);
+    },
   },
 });
 
-export const { setZakatValue, setZakatUnit, updateZakat, clearZakat } = slice.actions;
+export const { setZakatValue, setZakatUnit, updateZakat, clearZakat, setZakatSince, addPayment, removePayment } = slice.actions;
 export default slice.reducer;

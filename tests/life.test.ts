@@ -88,7 +88,7 @@ describe('halal lifestyle', () => {
 describe('habits', () => {
   // A Wednesday.
   const today = '2026-12-30';
-  const habit = (rest: Partial<Habit> = {}): Habit => ({ id: 'a', preset: null, title: 'A', icon: 'star', days: [0, 1, 2, 3, 4, 5, 6], target: 1, since: addDays(today, -9), ...rest });
+  const habit = (rest: Partial<Habit> = {}): Habit => ({ id: 'a', preset: null, title: 'A', icon: 'star', days: [0, 1, 2, 3, 4, 5, 6], target: 1, since: addDays(today, -9), remindAt: null, ...rest });
   const logOf = (...ago: number[]) => Object.fromEntries(ago.map((n) => [addDays(today, -n), { a: 1 }]));
 
   it('lists every suggestion once', () => {

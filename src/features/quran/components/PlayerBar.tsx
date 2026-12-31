@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { AppText, IconButton, MAX_WIDTH } from '@/components/common';
-import { Close, Pause, Play, Repeat, SkipBack, SkipForward } from '@/components/common/icons';
+import { AppText, BottomSheet, IconButton, MAX_WIDTH, RadioList } from '@/components/common';
+import { Close, Pause, Play, Repeat, SkipBack, SkipForward, Timer } from '@/components/common/icons';
 import { getSurahMeta } from '@/content';
 import { useI18n } from '@/i18n';
 import { useAppSelector } from '@/store/hooks';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { RECITERS } from '../constants';
-import { skip, stop, togglePlay, toggleRepeat, useRecitation } from '../recitation';
+import { skip, sleepAfter, stop, togglePlay, toggleRepeat, useRecitation } from '../recitation';
+
+const SLEEP = [0, 10, 20, 30, 45, 60] as const;
 
 export function PlayerBar({ bottom }: { bottom: number }) {
   const i18n = useI18n();
@@ -16,10 +19,14 @@ export function PlayerBar({ bottom }: { bottom: number }) {
   const { colors } = useTheme();
   const reciterId = useAppSelector((s) => s.quran.prefs.reciterId);
   const state = useRecitation();
+  const [sleeping, setSleeping] = useState(false);
+  const [minutes, setMinutes] = useState(0);
   if (!state) return null;
 
   const surah = getSurahMeta(state.surah);
   const reciter = RECITERS.find((r) => r.id === reciterId) ?? RECITERS[0];
+  // The phone's own clock, since the listener is where the phone is.
+  const clock = (at: number) => i18n.timeWithPeriod(new Date(at), null);
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View style={[styles.bar, { backgroundColor: colors.elevated, borderColor: colors.border }]}>
@@ -28,7 +35,9 @@ export function PlayerBar({ bottom }: { bottom: number }) {
             {t('quran.ayahRef', { surah: i18n.pick(surah), ayah: `${state.surah}:${state.ayah}` })}
           </AppText>
           <AppText variant="caption" numberOfLines={2} color={state.failed ? 'danger' : 'textSecondary'} accessibilityLiveRegion="polite">
-            {state.failed ? t('quran.audioOffline') : i18n.pick(reciter)}
+            {state.failed
+              ? t('quran.audioOffline')
+              : [state.range ? t('track.rangeOn', state.range) : i18n.pick(reciter), state.sleepAt && t('track.sleepOn', { time: clock(state.sleepAt) })].filter(Boolean).join(' · ')}
           </AppText>
         </View>
         <IconButton icon={Close} size={40} label={t('quran.stop')} onPress={stop} />
@@ -43,9 +52,20 @@ export function PlayerBar({ bottom }: { bottom: number }) {
             <IconButton icon={state.playing ? Pause : Play} label={t(state.playing ? 'quran.pause' : 'quran.play')} onPress={togglePlay} tone="accent" size={52} />
           )}
           <IconButton icon={SkipForward} label={t('quran.next')} onPress={() => skip(1)} disabled={state.ayah >= surah.count} />
-          <View style={styles.balance} />
+          <IconButton icon={Timer} label={state.sleepAt ? `${t('track.sleep')}: ${t('track.sleepOn', { time: clock(state.sleepAt) })}` : t('track.sleep')} onPress={() => setSleeping(true)} tone={state.sleepAt ? 'accent' : 'plain'} size={40} />
         </View>
       </View>
+      <BottomSheet visible={sleeping} onClose={() => setSleeping(false)} title={t('track.sleep')}>
+        <RadioList
+          options={SLEEP.map((value) => ({ value: value as number, label: value ? t('track.sleepMinutes', { n: value }) : t('track.sleepOff') }))}
+          value={state.sleepAt ? minutes : 0}
+          onChange={(n) => {
+            setMinutes(n);
+            sleepAfter(n || null);
+            setSleeping(false);
+          }}
+        />
+      </BottomSheet>
     </View>
   );
 }
@@ -68,5 +88,4 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   controls: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   busy: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  balance: { width: 40 },
 });

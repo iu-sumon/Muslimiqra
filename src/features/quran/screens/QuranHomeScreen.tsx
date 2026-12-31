@@ -36,6 +36,7 @@ export function QuranHomeScreen() {
   const [tab, setTab] = useState<Tab>('surahs');
   const bookmarks = useAppSelector((s) => s.quran.bookmarks);
   const history = useAppSelector((s) => s.quran.history);
+  const notes = useAppSelector((s) => s.quran.notes);
 
   const rows = useMemo<Row[]>(() => {
     if (tab === 'surahs') return surahs.map((surah) => ({ type: 'surah', key: `s${surah.id}`, surah }));
@@ -56,9 +57,10 @@ export function QuranHomeScreen() {
       const meta = getSurahMeta(surah);
       const ref = { surah: i18n.pick(meta), ayah: `${surah}:${ayah}` };
       if (item.type === 'part') return <SurahRow badge={num(item.number)} title={item.label} subtitle={t('quran.startsAt', ref)} onPress={() => open(surah, ayah)} />;
-      return <SurahRow badge={num(surah)} title={t('quran.ayahRef', ref)} subtitle={verses(meta)} arabic={meta.ar} onPress={() => open(surah, ayah)} />;
+      const note = item.key.startsWith('bookmarks') ? notes[`${surah}:${ayah}`] : undefined;
+      return <SurahRow badge={num(surah)} title={t('quran.ayahRef', ref)} subtitle={note ?? verses(meta)} arabic={meta.ar} onPress={() => open(surah, ayah)} />;
     },
-    [i18n, t, num],
+    [i18n, t, num, notes],
   );
 
   return (

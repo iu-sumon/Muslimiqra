@@ -11,6 +11,7 @@ import { radius, spacing, useTheme } from '@/theme';
 import { addDays, type DateKey } from '@/utils/date';
 
 import { Heatmap } from '../components/Heatmap';
+import { WeekReport } from '../components/WeekReport';
 import { toggleExcused } from '../slice';
 import { lastDays, prayerRates, streaks } from '../stats';
 
@@ -86,6 +87,7 @@ export function InsightsScreen() {
         <Tile label={t('insights.amal')} value={i18n.num(sum(week.map((d) => amal[d]?.length ?? 0)))} />
         <Tile label={t('insights.pages')} value={i18n.num(sum(week.map((d) => pages[d] ?? 0)))} />
       </View>
+      <WeekReport />
       <AppText variant="caption" color="textSecondary">
         {t('insights.note')}
       </AppText>

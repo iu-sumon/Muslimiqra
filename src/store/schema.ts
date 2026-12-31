@@ -4,25 +4,27 @@
  */
 import { z } from 'zod';
 
-import { AMAL_IDS, amalInitial } from '@/features/amal/slice';
-import { duaInitial } from '@/features/dua/slice';
+import { AMAL_IDS, amalInitial, type AmalId } from '@/features/amal/slice';
+import { calendarInitial, MAX_DAYS, REPEATS } from '@/features/calendar/slice';
+import { DUA_SIZES, duaInitial } from '@/features/dua/slice';
 import { ICONS, PRESET_IDS } from '@/features/habits/presets';
 import { habitsInitial, MAX_HABITS, MAX_TARGET } from '@/features/habits/slice';
 import { hifzInitial, INTERVALS, passageId } from '@/features/hifz/slice';
 import { insightsInitial } from '@/features/insights/slice';
 import { khatmInitial } from '@/features/khatm/slice';
-import { learnInitial, ROUNDS } from '@/features/learn/slice';
+import { learnInitial, MAX_PACKING, ROUNDS } from '@/features/learn/slice';
 import { learningInitial } from '@/features/learning/slice';
+import { JAMAATS, MAX_SAVED, mosqueInitial } from '@/features/mosque/slice';
 import { notificationInitial, REMINDERS } from '@/features/notifications/slice';
 import { prayerInitial } from '@/features/prayer/slice';
 import { HIGH_LATITUDE_RULES, METHODS, PRAYERS, TIME_NAMES } from '@/features/prayer/types';
-import { qazaInitial, QAZA_IDS } from '@/features/qaza/slice';
-import { PAGE_COLORS, quranInitial } from '@/features/quran/slice';
+import { MAX_PER_DAY, qazaInitial, QAZA_IDS } from '@/features/qaza/slice';
+import { NOTE_LIMIT, PAGE_COLORS, quranInitial } from '@/features/quran/slice';
 import { fastingInitial, MAX_KHATMS, MAX_PEOPLE, PREPARATIONS, RAMADAN_TASKS } from '@/features/ramadan/slice';
-import { HOME_SECTIONS, settingsInitial, THEME_MODES, type HomeSection } from '@/features/settings/slice';
-import { tasbihInitial } from '@/features/tasbih/slice';
+import { HOME_SECTIONS, MAX_SEARCHES, settingsInitial, THEME_MODES, type HomeSection } from '@/features/settings/slice';
+import { AFTER_PRAYER, tasbihInitial } from '@/features/tasbih/slice';
 import { COLOR_THEMES } from '@/theme/brands';
-import { zakatInitial, ZAKAT_FIELDS, type ZakatField } from '@/features/zakat/slice';
+import { MAX_PAYMENTS, zakatInitial, ZAKAT_FIELDS, type ZakatField } from '@/features/zakat/slice';
 
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const count = z.number().int().min(0).max(9_999_999);
@@ -45,6 +47,14 @@ const position = z.object({
   at: z.number(),
 });
 
+const minutes = z.number().int().min(0).max(1439);
+/** Leaves out damaged items and keeps the rest. */
+const listOf = <T extends z.ZodType>(item: T, max: number) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .transform((saved) => saved.flatMap((x) => (item.safeParse(x).data as z.output<T> | undefined) ?? []).slice(0, max));
+
 const savedHabit = z
   .object({
     id: z.string().min(1).max(60),
@@ -54,6 +64,7 @@ const savedHabit = z
     days: z.array(z.number().int().min(0).max(6)).min(1),
     target: z.number().int().min(1).max(MAX_TARGET).catch(1),
     since: dateKey,
+    remindAt: minutes.nullable().catch(null),
   })
   // A habit needs a name.
   .refine((h) => h.preset || h.title);
@@ -87,6 +98,8 @@ export const schemas = {
         return order;
       }),
     homeHidden: z.array(z.enum(HOME_SECTIONS)).catch(s.homeHidden),
+    searches: z.array(z.string().min(1).max(80)).catch(s.searches).transform((x) => x.slice(0, MAX_SEARCHES)),
+    lastBackup: dateKey.nullable().catch(null),
   }),
   prayer: z.object({
     location: z
@@ -110,11 +123,13 @@ export const schemas = {
       .catch(p.calculation),
     autoMethod: z.boolean().catch(p.autoMethod),
     log: z.record(dateKey, z.array(z.enum(PRAYERS))).catch(p.log),
+    jamaat: z.record(dateKey, z.array(z.enum(PRAYERS))).catch(p.jamaat),
   }),
   quran: z.object({
     bookmarks: z.array(position).catch(q.bookmarks),
     lastRead: position.nullable().catch(q.lastRead),
     history: z.array(position).catch(q.history),
+    notes: z.record(z.string().regex(/^\d{1,3}:\d{1,3}$/), z.string().max(NOTE_LIMIT)).catch(q.notes),
     prefs: z
       .object({
         arabicSize: z.number().min(20).max(48).catch(q.prefs.arabicSize),
@@ -134,8 +149,13 @@ export const schemas = {
   dua: z.object({
     favorites: z.array(z.string()).catch(duaInitial.favorites),
     recent: z.array(z.string()).catch(duaInitial.recent),
+    size: z.number().int().min(DUA_SIZES[0]).max(44).catch(duaInitial.size),
   }),
-  amal: z.object({ log: z.record(dateKey, z.array(z.enum(AMAL_IDS))).catch(amalInitial.log) }),
+  amal: z.object({
+    log: z.record(dateKey, z.array(z.enum(AMAL_IDS))).catch(amalInitial.log),
+    counts: z.record(dateKey, z.partialRecord(z.enum(AMAL_IDS), count)).catch(amalInitial.counts),
+    targets: numbers<AmalId>(AMAL_IDS, amalInitial.targets, count.min(1)),
+  }),
   tasbih: z.object({
     activeId: z.string().catch(tasbihInitial.activeId),
     counts: z.record(z.string(), count).catch(tasbihInitial.counts),
@@ -144,6 +164,8 @@ export const schemas = {
       .array(z.object({ id: z.string(), title: z.string(), arabic: z.string(), target: count }))
       .catch(tasbihInitial.custom),
     history: z.record(dateKey, z.record(z.string(), count)).catch(tasbihInitial.history),
+    set: z.object({ step: z.number().int().min(0).max(AFTER_PRAYER.length), count }).nullable().catch(null),
+    goal: count.catch(tasbihInitial.goal),
   }),
   fasting: z.object({
     log: z.record(dateKey, z.enum(['kept', 'missed'])).catch(fastingInitial.log),
@@ -160,6 +182,7 @@ export const schemas = {
     remaining: numbers(QAZA_IDS, qazaInitial.remaining),
     completed: numbers(QAZA_IDS, qazaInitial.completed),
     history: z.array(z.object({ id: z.enum(QAZA_IDS), date: dateKey, count })).catch(qazaInitial.history),
+    perDay: z.number().int().min(1).max(MAX_PER_DAY).catch(qazaInitial.perDay),
   }),
   notifications: z.object({
     enabled: z.boolean().catch(n.enabled),
@@ -168,6 +191,7 @@ export const schemas = {
     reminders: flags(REMINDERS, n.reminders),
     quranAt: z.number().int().min(0).max(1439).catch(n.quranAt),
     duaAt: z.number().int().min(0).max(1439).catch(n.duaAt),
+    tahajjudBefore: z.number().int().min(0).max(180).catch(n.tahajjudBefore),
   }),
   khatm: z
     .object({
@@ -205,6 +229,8 @@ export const schemas = {
     basis: z.enum(['silver', 'gold']).catch(zakatInitial.basis),
     weights: z.enum(['tola', 'gram']).catch(zakatInitial.weights),
     unit: z.enum(['gram', 'bhori']).nullable().catch(zakatInitial.unit),
+    since: dateKey.nullable().catch(null),
+    payments: listOf(z.object({ id: z.string().min(1).max(40), date: dateKey, amount: z.number().positive().finite() }), MAX_PAYMENTS),
   }),
   learn: z.object({
     names: z.array(z.number().int().min(1).max(99)).catch(learnInitial.names),
@@ -212,6 +238,9 @@ export const schemas = {
     stars: count.catch(learnInitial.stars),
     rites: z.array(z.string().max(40)).catch(learnInitial.rites),
     rounds: numbers(['tawaf', 'sai'], learnInitial.rounds, z.number().int().min(0).max(ROUNDS)),
+    kalimas: z.array(z.number().int().min(1).max(6)).catch(learnInitial.kalimas),
+    trip: dateKey.nullable().catch(null),
+    packing: listOf(z.object({ id: z.string().min(1).max(40), text: z.string().min(1).max(80), done: z.boolean().catch(false) }), MAX_PACKING),
   }),
   habits: z.object({
     // One damaged habit is left out. The others stay.
@@ -224,7 +253,31 @@ export const schemas = {
       }),
     log: z.record(dateKey, z.record(z.string(), z.number().int().min(1).max(MAX_TARGET))).catch(habitsInitial.log),
   }),
-  learning: z.object({ done: z.array(z.string().max(40)).catch(learningInitial.done) }),
+  learning: z.object({
+    done: z.array(z.string().max(40)).catch(learningInitial.done),
+    hadiths: z.array(z.number().int().min(1).max(42)).catch(learningInitial.hadiths),
+    topics: z.array(z.string().max(40)).catch(learningInitial.topics),
+    best: z.number().int().min(0).max(100).catch(learningInitial.best),
+  }),
+  calendar: z.object({
+    days: listOf(z.object({ id: z.string().min(1).max(40), title: z.string().min(1).max(60), date: dateKey, repeat: z.enum(REPEATS).catch('once') }), MAX_DAYS).catch(calendarInitial.days),
+  }),
+  mosque: z.object({
+    saved: listOf(
+      z.object({
+        id: z.string().min(1),
+        lat: z.number().min(-90).max(90),
+        lng: z.number().min(-180).max(180),
+        name: z.string().nullable().catch(null),
+        nameBn: z.string().nullable().catch(null),
+        nameEn: z.string().nullable().catch(null),
+        address: z.string().nullable().catch(null),
+        wheelchair: z.boolean().catch(false),
+        jamaat: z.partialRecord(z.enum(JAMAATS), minutes).catch({}),
+      }),
+      MAX_SAVED,
+    ).catch(mosqueInitial.saved),
+  }),
 };
 
 export type PersistedKey = keyof typeof schemas;

@@ -12,6 +12,8 @@ export interface PrayerState {
   autoMethod: boolean;
   /** Prayers marked as performed, by day. */
   log: Record<DateKey, PrayerName[]>;
+  /** Which of those were prayed in congregation. */
+  jamaat: Record<DateKey, PrayerName[]>;
 }
 
 export const prayerInitial: PrayerState = {
@@ -24,6 +26,7 @@ export const prayerInitial: PrayerState = {
   },
   autoMethod: true,
   log: {},
+  jamaat: {},
 };
 
 const slice = createSlice({
@@ -49,9 +52,17 @@ const slice = createSlice({
       state.log[payload.date] = done.includes(payload.prayer)
         ? done.filter((p) => p !== payload.prayer)
         : [...done, payload.prayer];
+      const group = state.jamaat[payload.date];
+      if (group?.includes(payload.prayer)) state.jamaat[payload.date] = group.filter((p) => p !== payload.prayer);
+    },
+    /** Only a prayer that is marked can be marked as prayed in congregation. */
+    toggleJamaat(state, { payload }: PayloadAction<{ date: DateKey; prayer: PrayerName }>) {
+      if (!state.log[payload.date]?.includes(payload.prayer)) return;
+      const group = state.jamaat[payload.date] ?? [];
+      state.jamaat[payload.date] = group.includes(payload.prayer) ? group.filter((p) => p !== payload.prayer) : [...group, payload.prayer];
     },
   },
 });
 
-export const { setLocation, updateCalculation, setMethod, adjustTime, togglePrayed } = slice.actions;
+export const { setLocation, updateCalculation, setMethod, adjustTime, togglePrayed, toggleJamaat } = slice.actions;
 export default slice.reducer;

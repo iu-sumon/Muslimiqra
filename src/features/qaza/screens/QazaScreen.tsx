@@ -15,6 +15,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { radius, spacing, useTheme } from '@/theme';
 import { toLatinDigits } from '@/utils/number';
 
+import { QazaPlan } from '../components/QazaPlan';
 import { completeQaza, QAZA_IDS, setQaza, undoQaza, type QazaId } from '../slice';
 
 const nameOf = (id: QazaId, { t }: I18n) => (id === 'witr' || id === 'fast' ? t(`qaza.${id}`) : t(`prayer.${id}`));
@@ -79,6 +80,8 @@ export function QazaScreen() {
           );
         })}
       </Card>
+
+      <QazaPlan />
 
       <SectionHeader title={t('qaza.history')} />
       {history.length ? (

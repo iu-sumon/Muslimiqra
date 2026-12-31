@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, ArabicText, BottomSheet, Card, EmptyState, IconButton, ListRow, MAX_WIDTH, PrimaryButton, ProgressBar, Screen, SegmentedControl } from '@/components/common';
-import { Book, Check, ChevronLeft, ChevronRight, Layers, Play, Search, Share } from '@/components/common/icons';
+import { Book, Brain, Check, ChevronLeft, ChevronRight, Layers, Play, Search, Share } from '@/components/common/icons';
 import { SearchField } from '@/components/forms/SearchField';
 import { useToday } from '@/features/prayer/hooks';
 import { Sky } from '@/features/prayer/components/Sky';
@@ -71,6 +71,7 @@ export function NamesScreen() {
             ) : null}
             <ProgressBar value={known.length / NAMES.length} />
             <PrimaryButton icon={Layers} label={t('names.practise')} onPress={() => router.push('/names/practice')} />
+            <PrimaryButton kind="soft" icon={Brain} label={t('track.namesQuiz')} onPress={() => router.push('/names/quiz')} />
             <SearchField value={query} onChangeText={setQuery} placeholder={t('names.search')} />
             <SegmentedControl
               label={t('names.filter')}
